@@ -68,6 +68,10 @@ h2{margin:0 0 8px;letter-spacing:.22em;color:var(--a);font-size:clamp(14px,2.2vw
 #ms{position:absolute;right:16px;bottom:42px;font-size:12px;color:var(--mut);text-align:right;background:rgba(4,12,20,.75);padding:5px 10px;border:1px solid rgba(40,100,124,.4);border-radius:3px}
 #tt{position:absolute;left:50%;top:76px;transform:translateX(-50%);opacity:0;transition:.28s;padding:8px 18px;background:var(--bg);border:1px solid var(--a);color:var(--a);text-align:center;max-width:82vw;border-radius:4px;font-weight:600}
 
+/* Mouse-Look Crosshair & Lock Hint */
+#crosshair{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(220,245,255,.78);box-shadow:0 0 6px rgba(67,227,255,.85),0 0 0 1px rgba(0,0,0,.55);pointer-events:none;z-index:7;display:none}
+#lockHint{position:fixed;left:50%;top:116px;transform:translateX(-50%);padding:6px 14px;background:rgba(4,14,22,.82);border:1px solid rgba(67,227,255,.45);color:#bfefff;font-size:12px;letter-spacing:.06em;border-radius:99px;pointer-events:none;z-index:8;display:none}
+
 /* 3D Waypoint */
 #wp{position:fixed;z-index:6;pointer-events:none;display:none;transform:translate(-50%,-50%);text-align:center}
 #wp .dot{display:inline-block;padding:3px 9px;background:rgba(4,16,26,.85);border:1px solid var(--a);color:var(--a);font:700 11px Consolas,monospace;border-radius:3px;box-shadow:0 0 12px rgba(255,179,71,.35);white-space:nowrap}
@@ -159,9 +163,11 @@ input[type=range]{width:100%;accent-color:var(--c)}
   <div id="tt"></div>
   <div id="sb"></div>
   <div id="pr"></div>
-  <div id="ctrlBar"><b>WASD / Oklar:</b> Yürü · <b>Shift:</b> Koş · <b>Fare Sürükle:</b> Bak · <b>E:</b> Etkileşim / Ara · <b>Tab:</b> Çanta · <b>J:</b> Delil Panosu</div>
+  <div id="ctrlBar"><b>WASD / Oklar:</b> Yürü · <b>Shift:</b> Koş · <b>Ekrana Tıkla + Fare:</b> Serbest Yön Al (Esc: İmleç) · <b>E:</b> Etkileşim · <b>Tab:</b> Çanta · <b>J:</b> Delil</div>
 </div>
 
+<div id="crosshair"></div>
+<div id="lockHint">Fare ile yön almak için ekrana tıkla (imleç ekrandan çıkmaz · Esc: serbest bırak)</div>
 <div id="wp"><span class="dot" id="wpTxt">◆ HEDEF</span></div>
 
 <div id="dlg" class="pn">
@@ -274,7 +280,7 @@ input[type=range]{width:100%;accent-color:var(--c)}
     <h2>KONTROLLER</h2>
     <b>W A S D</b> veya <b>Ok Tuşları</b> — Yürü / yana kay<br>
     <b>Shift</b> — Hızlı yürü / koş<br>
-    <b>Fare (tıkla ve sürükle)</b> — Kamerayı çevir<br>
+    <b>Fare (ekrana tıkla)</b> — Serbest yön al (imleç ekrandan çıkmaz, Esc ile serbest bırak)<br>
     <b>E</b> — Dolap/sandık ara, konuş, düzenek kur<br>
     <b>Boşluk / E / Tıkla</b> — Diyalog ilerlet<br>
     <b>1–3</b> — Diyalog seçimi<br>
@@ -523,7 +529,28 @@ function anim(d,fn){return new Promise(r=>A.push({t:0,d,fn,r}))}
 const fade=(v,ms=650)=>{$("fade").style.opacity=v;return new Promise(r=>setTimeout(r,ms))};
 const nxt=()=>new Promise(r=>nx=r);
 const ovs=["title","mapv","pause","set","help","cc","invp","rec","nm","evidence","boxModal"];
-function only(id){ovs.forEach(o=>$(o).classList.toggle("on",o===id))}
+function requestLock(){
+  try{
+    if(G.mode==="play"&&!G.paused&&!G.busy&&!cine&&!activeBox&&R&&R.domElement&&document.pointerLockElement!==R.domElement){
+      const p=R.domElement.requestPointerLock&&R.domElement.requestPointerLock();
+      if(p&&p.catch)p.catch(()=>{});
+    }
+  }catch(e){}
+}
+function unlockPointer(){
+  try{if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock()}catch(e){}
+}
+function syncLockUI(){
+  const locked=document.pointerLockElement===R.domElement;
+  const playing=G.mode==="play"&&!G.paused&&!G.busy&&!cine&&!activeBox;
+  $("crosshair").style.display=(locked&&playing)?"block":"none";
+  $("lockHint").style.display=(!locked&&playing)?"block":"none";
+}
+function only(id){
+  if(id)unlockPointer();
+  ovs.forEach(o=>$(o).classList.toggle("on",o===id));
+  syncLockUI();
+}
 function toast(t,ms=3400){const e=$("tt");e.textContent=t;e.style.opacity=1;clearTimeout(tt2);tt2=setTimeout(()=>e.style.opacity=0,ms)}
 function bark(spKey,t){
   if(!S.subs)return;
@@ -553,11 +580,11 @@ function paintFaceCanvas(opts,blink=false,mouthOpen=false){
   g.fillStyle=opts.female?"rgba(215,105,95,.14)":"rgba(195,95,80,.08)";
   g.beginPath();g.ellipse(84,148,22,13,0,0,7);g.ellipse(172,148,22,13,0,0,7);g.fill();
 
-  // Hairline shadow & top hair wrap
+  // Clean high hairline (leaves forehead & eyes completely open)
   g.fillStyle=opts.hair||"#251914";
-  g.beginPath();g.ellipse(128,38,115,44,0,0,7);g.fill();
-  // Sideburns
-  g.fillRect(10,50,18,74);g.fillRect(228,50,18,74);
+  g.beginPath();g.ellipse(128,20,108,24,0,0,7);g.fill();
+  // Subtle outer temples/sideburns far from the eyes
+  g.fillRect(0,38,14,56);g.fillRect(242,38,14,56);
 
   // Beard / stubble for male crew
   if(opts.beard){
@@ -668,7 +695,7 @@ function renderPortrait(spKey){
 
 /* ==================== DIALOGUE & EVIDENCE UI ==================== */
 async function say(lines){
-  G.busy++;
+  G.busy++;unlockPointer();syncLockUI();
   const b=$("dlg");b.classList.add("on");$("dc").innerHTML="";$("dh").style.display="";
   for(const [spKey,text] of lines){
     const sp=SPEAKERS[spKey]||{name:spKey,color:"#fff"};
@@ -686,7 +713,7 @@ async function say(lines){
 }
 
 function pick(options){
-  G.busy++;
+  G.busy++;unlockPointer();syncLockUI();
   $("dlg").classList.add("on");
   renderPortrait("PLAYER");
   $("dn").textContent=(S.name||"Yolcu").toUpperCase()+" — KARAR";
@@ -783,7 +810,7 @@ function openEvidence(){
   G.paused=true;only("evidence");
   return new Promise(r=>{evidenceResolve=r});
 }
-$("evidenceClose").onclick=()=>{only(null);G.paused=false;if(evidenceResolve){const r=evidenceResolve;evidenceResolve=null;r()}};
+$("evidenceClose").onclick=()=>{G.paused=false;only(null);requestLock();if(evidenceResolve){const r=evidenceResolve;evidenceResolve=null;r()}};
 
 /* ==================== THREE.JS ENGINE & PBR TEXTURES ==================== */
 const R=new THREE.WebGLRenderer({antialias:true});
@@ -940,6 +967,36 @@ function collide(p,r){
   }
 }
 
+function resolveHumanCollisions(){
+  const actors=[{pos:P,r:.42,w:1.0}];
+  if(MA.visible)actors.push({pos:MA.position,r:.40,w:.42});
+  for(const npc of NPCS){
+    if(!npc.visible)continue;
+    const st=npc.userData.ai?npc.userData.ai.state:"idle";
+    actors.push({pos:npc.position,r:.40,w:(st==="work"||st==="guard")?.75:.50});
+  }
+  for(let iter=0;iter<3;iter++){
+    for(let i=0;i<actors.length;i++){
+      for(let j=i+1;j<actors.length;j++){
+        const a=actors[i],b=actors[j];
+        let dx=a.pos.x-b.pos.x,dz=a.pos.z-b.pos.z;
+        let dist=Math.hypot(dx,dz);
+        const minD=a.r+b.r; // ~0.82m solid shoulder clearance
+        if(dist<minD){
+          if(dist<1e-4){dx=1;dz=0;dist=1}
+          const ov=minD-dist,nx=dx/dist,nz=dz/dist;
+          const tw=a.w+b.w;
+          const pa=ov*(b.w/tw),pb=ov*(a.w/tw);
+          a.pos.x+=nx*pa;a.pos.z+=nz*pa;
+          b.pos.x-=nx*pb;b.pos.z-=nz*pb;
+          collide(a.pos,a.r);
+          collide(b.pos,b.r);
+        }
+      }
+    }
+  }
+}
+
 /* ==================== HUMAN CHARACTER BUILDER (NATURAL FACES + JOINTED LIMBS + GLTF FALLBACK) ==================== */
 const gltfLoader=(typeof THREE.GLTFLoader==="function")?new THREE.GLTFLoader():null;
 const MIXERS=[];
@@ -1057,17 +1114,19 @@ function buildHuman(cfg){
     ear.scale.set(.5,1.25,.85);ear.position.set(sx,.215,0);headGrp.add(ear);
   }
 
-  // Sculpted Hair cap / Ponytail / Hat
-  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.172,18,12,0,Math.PI*2,0,Math.PI*.62),hairM);
-  hairCap.scale.set(.91,1.08,.99);hairCap.position.set(0,.235,-.015);headGrp.add(hairCap);
+  // Sculpted Hair: clean swept-back top crown + back-of-head wrap (never covers forehead/eyes)
+  const hairTop=new THREE.Mesh(new THREE.SphereGeometry(.168,18,12,0,Math.PI*2,0,Math.PI*.40),hairM);
+  hairTop.scale.set(.90,1.03,.97);hairTop.position.set(0,.242,-.024);hairTop.rotation.x=-.34;headGrp.add(hairTop);
+  const hairBack=new THREE.Mesh(new THREE.SphereGeometry(.169,16,12,Math.PI*1.06,Math.PI*.88,Math.PI*.22,Math.PI*.52),hairM);
+  hairBack.scale.set(.90,1.06,.98);hairBack.position.set(0,.228,-.008);headGrp.add(hairBack);
   if(cfg.female){
-    // Side locks + ponytail or bob
-    for(const sx of [-.135,.135]){
-      const lock=new THREE.Mesh(new THREE.CylinderGeometry(.032,.042,.22,8),hairM);
-      lock.position.set(sx,.16,-.04);headGrp.add(lock);
+    // Side locks behind ears + ponytail
+    for(const sx of [-.132,.132]){
+      const lock=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.22,8),hairM);
+      lock.position.set(sx,.155,-.062);headGrp.add(lock);
     }
-    const pony=new THREE.Mesh(new THREE.CylinderGeometry(.04,.065,.28,10),hairM);
-    pony.position.set(0,.14,-.18);pony.rotation.x=.42;headGrp.add(pony);
+    const pony=new THREE.Mesh(new THREE.CylinderGeometry(.04,.062,.28,10),hairM);
+    pony.position.set(0,.14,-.182);pony.rotation.x=.42;headGrp.add(pony);
   }
   if(cfg.hatColor){
     const dome=new THREE.Mesh(new THREE.SphereGeometry(.19,18,10,0,Math.PI*2,0,Math.PI*.52),mkM(cfg.hatColor,.38,.18));
@@ -1370,7 +1429,7 @@ function renderContainerModal(){
   });
 }
 
-$("boxClose").onclick=()=>{activeBox=null;only(null);G.paused=false};
+$("boxClose").onclick=()=>{activeBox=null;G.paused=false;only(null);requestLock()};
 
 /* ==================== INTERACTION & INVENTORY ==================== */
 function addIA(x,z,lab,fn,r=2.1,show=()=>true){IA.push({x,z,lab,fn,r,show})}
@@ -1405,7 +1464,7 @@ function updInv(){
     };
   });
 }
-$("invClose").onclick=()=>{only(null);G.paused=false};
+$("invClose").onclick=()=>{G.paused=false;only(null);requestLock()};
 
 /* ==================== CHARACTERS SETUP ==================== */
 const PL=buildHuman({spKey:"PLAYER",glbName:"player",suit:0x22465e,pants:0x1b232b,skin:"#cfa082",hair:0x231914,isPassenger:true});
@@ -2081,6 +2140,7 @@ function setMara(){$("ms").innerHTML=`MARA — Güven <b>${S.trust}</b> · Şüp
 
 let storyResolve=null;
 function showStoryIntro(){
+  unlockPointer();syncLockUI();
   return new Promise(r=>{storyResolve=r;G.busy++;$("storyIntro").classList.add("on");$("storyStart").focus()});
 }
 $("storyStart").onclick=()=>{
@@ -2194,7 +2254,7 @@ $("bMainMap").onclick=()=>{initAudio();openMap()};
 $("bSet").onclick=()=>{setBack="title";only("set")};
 $("bRst").onclick=()=>{S.done=[];S.trust=S.doubt=S.coop=0;save();$("bCont").style.display="none";toast("İlerleme sıfırlandı.")};
 $("bMapBack").onclick=()=>{if(mapReturn==="pause"){G.mode="play";G.paused=true;only("pause")}else toTitle()};
-$("pRes").onclick=()=>pause(false);
+$("pRes").onclick=()=>{pause(false);requestLock()};
 $("pEv").onclick=()=>openEvidence();
 $("pMap").onclick=()=>openMap();
 $("pSet").onclick=()=>{setBack="pause";only("set")};
@@ -2221,7 +2281,7 @@ $("mp3Pick").onchange=e=>{
   initAudio();loadCustomMusicUrl(URL.createObjectURL(f));
 };
 
-/* ==================== INPUT (WASD + ARROWS + SMOOTH DRAG CAMERA) ==================== */
+/* ==================== INPUT (WASD + ARROWS + POINTER LOCK MOUSE-STEERING) ==================== */
 const K={};let drag=false,lastX=0,lastY=0;
 addEventListener("keydown",e=>{
   if(document.activeElement&&document.activeElement.tagName==="INPUT")return;
@@ -2233,8 +2293,10 @@ addEventListener("keydown",e=>{
   if(G.mode!=="play")return;
   if(e.code==="Escape"){
     if(activeBox){$("boxClose").click();return}
-    if($("invp").classList.contains("on")){only(null);G.paused=false;return}
+    if($("invp").classList.contains("on")){G.paused=false;only(null);return}
     if($("evidence").classList.contains("on")){$("evidenceClose").click();return}
+    // If pointer lock was active, browser handles Esc to unlock cursor; second Esc pauses cleanly
+    if(document.pointerLockElement===R.domElement)return;
     pause(!G.paused);return;
   }
   if(e.code==="KeyN"){S.musicOn=!S.musicOn;save();syncMusicVolume();return}
@@ -2247,18 +2309,37 @@ addEventListener("keydown",e=>{
   if((e.code==="KeyE"||e.code==="Space")&&!G.busy&&!G.paused){e.preventDefault();useNear()}
 });
 addEventListener("keyup",e=>K[e.code]=0);
+addEventListener("blur",()=>{for(const k in K)K[k]=0;drag=false});
 
+R.domElement.addEventListener("click",()=>{
+  initAudio();
+  if(G.mode==="play"&&!G.paused&&!G.busy&&!cine&&!activeBox){
+    requestLock();
+  }
+});
 R.domElement.addEventListener("mousedown",e=>{
   initAudio();
-  if(G.mode==="play"&&!G.paused&&!cine){drag=true;lastX=e.clientX;lastY=e.clientY}
+  if(G.mode==="play"&&!G.paused&&!cine&&document.pointerLockElement!==R.domElement){
+    drag=true;lastX=e.clientX;lastY=e.clientY;
+  }
 });
 addEventListener("mouseup",()=>drag=false);
 addEventListener("mousemove",e=>{
-  if(G.mode!=="play"||G.paused||cine||!drag)return;
-  const dx=e.clientX-lastX,dy=e.clientY-lastY;
+  if(G.mode!=="play"||G.paused||cine)return;
+  const locked=document.pointerLockElement===R.domElement;
+  if(!locked&&!drag)return;
+  const dx=locked?e.movementX:(e.clientX-lastX);
+  const dy=locked?e.movementY:(e.clientY-lastY);
   lastX=e.clientX;lastY=e.clientY;
-  yaw-=dx*0.0042*S.sens;
-  pitch=cl(pitch+dy*0.0038*S.sens,.06,1.15);
+  // Guard against occasional browser movement spikes
+  if(Math.abs(dx)>280||Math.abs(dy)>280)return;
+  const scale=locked?0.0026:0.0040;
+  yaw-=dx*scale*S.sens;
+  pitch=cl(pitch+dy*scale*0.88*S.sens,.06,1.12);
+});
+document.addEventListener("pointerlockchange",()=>{
+  if(document.pointerLockElement!==R.domElement)drag=false;
+  syncLockUI();
 });
 ["dlg","rec"].forEach(id=>$(id).addEventListener("click",()=>{if(nx){const f=nx;nx=null;f()}}));
 
@@ -2364,12 +2445,8 @@ function upd(dt,t){
     let da=Math.atan2(d.x,d.z)-pf;da=Math.atan2(Math.sin(da),Math.cos(da));
     pf+=da*Math.min(1,dt*11);
   }
-  HL.position.set(P.x,P.y+1.6,P.z);
-  HL.target.position.set(P.x+Math.sin(pf)*6.5,.5,P.z+Math.cos(pf)*6.5);
-  PL.position.copy(P);PL.rotation.y=pf;PL.visible=true;
-  animateHuman(PL,sp/5.1,dt,t,{talking:G.activeSpeaker==="PLAYER"});
-
   // Mara Voss companion AI
+  let maraMv=0;
   if(MA.visible){
     let tx=null,tz=null,ms=3.3,fx=P.x,fz=P.z;
     const dp=Math.hypot(P.x-MA.position.x,P.z-MA.position.z);
@@ -2381,21 +2458,20 @@ function upd(dt,t){
       tx=MS.tx;tz=MS.tz;ms=2.8;
       if(Math.hypot(tx-MA.position.x,tz-MA.position.z)<.35){MS.mode="idle";tx=null}
     }
-    let mv=0;
     if(tx!==null){
       const ex=tx-MA.position.x,ez=tz-MA.position.z,el=Math.hypot(ex,ez);
       if(el>.25){
         MA.position.x+=ex/el*ms*dt;MA.position.z+=ez/el*ms*dt;
-        collide(MA.position,.42);
-        fx=MA.position.x+ex;fz=MA.position.z+ez;mv=ms/5.0;
+        collide(MA.position,.40);
+        fx=MA.position.x+ex;fz=MA.position.z+ez;maraMv=ms/5.0;
       }
     }
     let da=Math.atan2(fx-MA.position.x,fz-MA.position.z)-mf;da=Math.atan2(Math.sin(da),Math.cos(da));
     mf+=da*Math.min(1,dt*7);MA.rotation.y=mf;
-    animateHuman(MA,mv,dt,t,{talking:G.activeSpeaker==="MARA",phase:1.1});
   }
 
-  // Alive NPC State Machine (walking to guard/work posts, turning toward player!)
+  // Alive NPC State Machine
+  const npcAnimState=[];
   NPCS.forEach(npc=>{
     const ai=npc.userData.ai;if(!ai)return;
     let mv=0,lookYaw=undefined;
@@ -2403,7 +2479,7 @@ function upd(dt,t){
       const ex=ai.tx-npc.position.x,ez=ai.tz-npc.position.z,el=Math.hypot(ex,ez);
       if(el>.22){
         npc.position.x+=ex/el*ai.speed*dt;npc.position.z+=ez/el*ai.speed*dt;
-        collide(npc.position,.42);
+        collide(npc.position,.40);
         let da=Math.atan2(ex,ez)-npc.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
         npc.rotation.y+=da*Math.min(1,dt*8);
         mv=ai.speed/4.2;
@@ -2423,7 +2499,22 @@ function upd(dt,t){
       let da=targetRot-npc.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
       npc.rotation.y+=da*Math.min(1,dt*4.5);
     }
-    // Keep interaction point synced with moving NPC!
+    npcAnimState.push({npc,mv,lookYaw,ai});
+  });
+
+  // SOLID HUMAN-TO-HUMAN COLLISION (nobody can walk through each other!)
+  resolveHumanCollisions();
+
+  // Sync player mesh, flashlight, Mara & NPC interactions AFTER collision resolution
+  HL.position.set(P.x,P.y+1.6,P.z);
+  HL.target.position.set(P.x+Math.sin(pf)*6.5,.5,P.z+Math.cos(pf)*6.5);
+  PL.position.copy(P);PL.rotation.y=pf;PL.visible=true;
+  animateHuman(PL,sp/5.1,dt,t,{talking:G.activeSpeaker==="PLAYER"});
+
+  if(MA.visible){
+    animateHuman(MA,maraMv,dt,t,{talking:G.activeSpeaker==="MARA",phase:1.1});
+  }
+  npcAnimState.forEach(({npc,mv,lookYaw,ai})=>{
     for(const ia of IA){
       if(ia.lab.includes(npc.userData.spKey==="ILYAS"?"İlyas":npc.userData.spKey==="ECE"?"Ece":npc.userData.spKey==="SELIN"?"Selin":npc.userData.spKey==="EMRE"?"Emre":npc.userData.spKey==="KEREM"?"Kerem":"___")){
         ia.x=npc.position.x;ia.z=npc.position.z;
@@ -2437,6 +2528,7 @@ function upd(dt,t){
       phase:ai.phase
     });
   });
+  syncLockUI();
 
   // Nearest interaction prompt
   near=null;let bd=1e9;
