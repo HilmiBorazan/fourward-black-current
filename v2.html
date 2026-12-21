@@ -118,17 +118,17 @@ h2{margin:0 0 8px;letter-spacing:.22em;color:var(--a);font-size:clamp(14px,2.2vw
 .evSolved{border:1px solid var(--g);background:rgba(62,224,137,.08);padding:10px 12px;margin:8px 0;border-radius:4px}
 .evSolved b{color:var(--g)}
 
-/* Large Security Monitor Overlay (transparent window over live scissor-rendered WebGL!) */
-#cctvModal{position:fixed;inset:0;z-index:26;display:none;align-items:center;justify-content:center;background:transparent;pointer-events:auto}
+/* Large Security Monitor Overlay (live 3D CCTV video drawn directly onto #cctvHudCanvas — never blocked by CSS!) */
+#cctvModal{position:fixed;inset:0;z-index:26;display:none;align-items:center;justify-content:center;background:rgba(1,5,9,.88);backdrop-filter:blur(4px);pointer-events:auto}
 #cctvModal.on{display:flex}
-#cctvFrame{width:min(88vw,1120px,calc(74vh * 16 / 9));background:#070d11;border:2px solid #2b4a56;border-radius:8px;box-shadow:0 0 0 9999px rgba(1,5,9,.88),0 0 60px rgba(62,224,137,.22),inset 0 0 0 1px rgba(110,255,180,.15);overflow:hidden;display:flex;flex-direction:column}
+#cctvFrame{width:min(88vw,1120px,calc(74vh * 16 / 9));background:#070d11;border:2px solid #2b4a56;border-radius:8px;box-shadow:0 0 60px rgba(62,224,137,.25),inset 0 0 0 1px rgba(110,255,180,.18);overflow:hidden;display:flex;flex-direction:column}
 #cctvBarTop{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:linear-gradient(90deg,#09141a,#0c1c17,#09141a);border-bottom:1px solid #1e3e36;font:700 12px Consolas,monospace;color:#a8e8c8;letter-spacing:.1em}
 #cctvBarTop .recDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b4a;margin-right:7px;box-shadow:0 0 8px #ff3b4a;animation:blinkDot 1s infinite}
 @keyframes blinkDot{0%,49%{opacity:1}50%,100%{opacity:.2}}
 #cctvCloseBtn{background:rgba(255,255,255,.06);border:1px solid #2e5950;color:#dceff5;padding:3px 10px;border-radius:3px;font:11.5px Consolas,monospace;cursor:pointer;letter-spacing:.06em}
 #cctvCloseBtn:hover{border-color:#43e3ff;color:#43e3ff}
-#cctvScreen{position:relative;width:100%;aspect-ratio:16/9;background:transparent;overflow:hidden}
-#cctvHudCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:transparent}
+#cctvScreen{position:relative;width:100%;aspect-ratio:16/9;background:#030c08;overflow:hidden}
+#cctvHudCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;background:#030c08}
 #cctvBarBot{display:flex;align-items:center;gap:10px;padding:7px 14px;background:#071114;border-top:1px solid #1c3530;font:11px Consolas,monospace;color:#7ca89a}
 #cctvProg{flex:1;height:5px;background:#0f201c;border-radius:3px;overflow:hidden;border:1px solid #1e4238}
 #cctvProgFill{height:100%;width:0%;background:linear-gradient(90deg,#2ac97d,#43e3ff)}
@@ -2338,7 +2338,7 @@ async function term2(){
 /* ==================== LIVE 3D CCTV ENGINE (FRONT-MAN MASK + LARGE MONITOR OVERLAY) ==================== */
 let cctvRT=null,cctvScene=null,cctvCam=null,cctvOverlayCanvas=null,cctvOverlayCtx=null,cctvOverlayTex=null;
 let cctvBigCanvas=null,cctvBigCtx=null,cctvModalOpen=false,cctvPlayResolve=null;
-let cctvActive=false,cctvMode="off",cctvTime=0,cctvVillain=null,cctvConsoleMat=null,cctvRedLight=null,cctvCardMesh=null;
+let cctvActive=false,cctvMode="off",cctvTime=0,cctvVillain=null,cctvConsoleMat=null,cctvRedLight=null,cctvCardMesh=null,cctvLastCaption="";
 let cctvStepFlags={};
 
 function buildMaskedVillain(){
@@ -2463,11 +2463,11 @@ function initCCTVSystem(){
   cctvCam.position.set(2.45,2.55,3.35);
   cctvCam.lookAt(0,1.25,-.2);
 
-  // Night-vision lighting sculpted to highlight the black geometric mask facets!
-  cctvScene.add(new THREE.HemisphereLight(0x98f2c2,0x0b1f15,.85));
-  const keyRim=new THREE.DirectionalLight(0xdcffeb,1.55);keyRim.position.set(2.4,3.4,3.5);cctvScene.add(keyRim);
-  const topSpec=new THREE.PointLight(0x88ffcf,1.8,8);topSpec.position.set(1.5,2.5,2.1);cctvScene.add(topSpec);
-  const backRim=new THREE.PointLight(0x33cc88,1.6,10);backRim.position.set(-1.5,2.4,-2.2);cctvScene.add(backRim);
+  // Bright night-vision security lighting so the black geometric mask & console are crystal clear!
+  cctvScene.add(new THREE.HemisphereLight(0xb2ffd6,0x143324,1.15));
+  const keyRim=new THREE.DirectionalLight(0xe8fff2,1.85);keyRim.position.set(2.4,3.4,3.5);cctvScene.add(keyRim);
+  const topSpec=new THREE.PointLight(0x9effda,2.2,9);topSpec.position.set(1.5,2.4,2.2);cctvScene.add(topSpec);
+  const backRim=new THREE.PointLight(0x44e09b,1.9,11);backRim.position.set(-1.5,2.4,-2.2);cctvScene.add(backRim);
   cctvRedLight=new THREE.PointLight(0xff2e44,0.3,9);cctvRedLight.position.set(0,2.3,-.9);cctvScene.add(cctvRedLight);
 
   const cWall=new THREE.MeshStandardMaterial({color:0x22322b,roughness:.72,metalness:.45});
@@ -2508,9 +2508,9 @@ function initCCTVSystem(){
   cctvBigCtx=cctvBigCanvas?cctvBigCanvas.getContext("2d"):null;
 }
 
-function drawCCTVFrameOverlay(g,w,h,mode,t,sec,caption){
+function drawCCTVFrameOverlay(g,w,h,mode,t,sec,caption,keepBg=false){
   if(!g)return;
-  g.clearRect(0,0,w,h);
+  if(!keepBg)g.clearRect(0,0,w,h);
   const scK=w/640;
 
   if(mode==="off"){
@@ -2737,14 +2737,14 @@ function updateCCTV(dt,t){
     return;
   }
 
+  cctvLastCaption=caption;
   if(cctvModalOpen){
-    drawCCTVFrameOverlay(cctvBigCtx,960,540,"play",t,s,caption);
     const ss=String(4+Math.min(18,Math.floor(s))).padStart(2,"0");
     $("cctvTimeTxt").textContent=`02:14:${ss} / 02:14:22`;
     $("cctvProgFill").style.width=Math.min(100,(s/17.7)*100).toFixed(1)+"%";
     $("cctvStatusTxt").textContent=statusTxt;
   }else{
-    drawCCTVFrameOverlay(cctvOverlayCtx,640,360,"play",t,s,caption);
+    drawCCTVFrameOverlay(cctvOverlayCtx,640,360,"play",t,s,caption,false);
     cctvOverlayTex.needsUpdate=true;
   }
 }
@@ -2775,7 +2775,7 @@ function updateMara2B(dt){
     maraTaskTimer+=dt;
     // Face +Z toward REC-B02 locker
     let da=0-mf;da=Math.atan2(Math.sin(da),Math.cos(da));mf+=da*Math.min(1,dt*8);MA.rotation.y=mf;
-    if(maraTaskTimer>2.4){
+    if(maraTaskTimer>1.25){
       F.maraGotDrive=1;
       if(archBox2B)archBox2B.ledMat.color.setHex(0x2a6648);
       bark("MARA","B-02 yedek kartuşu hâlâ burada! Alıp büyük ekrana götürüyorum.");
@@ -2792,7 +2792,7 @@ function updateMara2B(dt){
     maraTaskTimer+=dt;
     // Face +X toward the TV desk/screen
     let da=Math.PI/2-mf;da=Math.atan2(Math.sin(da),Math.cos(da));mf+=da*Math.min(1,dt*8);MA.rotation.y=mf;
-    if(maraTaskTimer>1.1){
+    if(maraTaskTimer>0.65){
       clank();radioStatic(.38,.12);
       cctvMode="static";
       F.maraReady=1;
@@ -3424,7 +3424,26 @@ function loop(){
 
   if(cctvActive&&cctvRT&&cctvScene&&cctvCam){
     updateCCTV(dt,t);
-    if(cctvMode==="play"&&!cctvModalOpen){
+    if(cctvModalOpen&&cctvMode==="play"&&cctvTime<17.7&&cctvBigCtx){
+      // Render live 3D CCTV scene into exact 16:9 WebGL viewport, then draw straight onto #cctvHudCanvas!
+      const dpr=R.getPixelRatio();
+      const cw=Math.max(160,Math.min(innerWidth,Math.floor(innerHeight*16/9)));
+      const ch=Math.max(90,Math.floor(cw*9/16));
+      R.setScissorTest(true);
+      R.setViewport(0,innerHeight-ch,cw,ch);
+      R.setScissor(0,innerHeight-ch,cw,ch);
+      R.render(cctvScene,cctvCam);
+      R.setScissorTest(false);
+      // Match Three.js r128 physical pixel viewport math cleanly on any DPR (1.0, 1.25, 1.5, 2.0)
+      const sw=Math.min(R.domElement.width,Math.floor(cw*dpr));
+      const sh=Math.min(R.domElement.height,Math.floor(ch*dpr));
+      const glTop=Math.floor((innerHeight-ch)*dpr)+sh;
+      const sy=Math.max(0,R.domElement.height-glTop);
+      cctvBigCtx.fillStyle="#030c08";
+      cctvBigCtx.fillRect(0,0,960,540);
+      if(sw>0&&sh>0)cctvBigCtx.drawImage(R.domElement,0,sy,sw,sh,0,0,960,540);
+      drawCCTVFrameOverlay(cctvBigCtx,960,540,"play",t,cctvTime,cctvLastCaption,true);
+    }else if(cctvMode==="play"&&!cctvModalOpen){
       R.setRenderTarget(cctvRT);
       R.render(cctvScene,cctvCam);
       R.setRenderTarget(null);
@@ -3434,24 +3453,6 @@ function loop(){
   R.setViewport(0,0,innerWidth,innerHeight);
   R.setScissorTest(false);
   R.render(sc,cam);
-
-  // When large security monitor is open, render cctvScene directly into #cctvScreen box at full native resolution!
-  if(cctvModalOpen&&cctvScene&&cctvCam&&cctvMode==="play"&&cctvTime<17.7){
-    const scrEl=$("cctvScreen");
-    if(scrEl){
-      const rect=scrEl.getBoundingClientRect();
-      if(rect.width>10&&rect.height>10){
-        const vx=rect.left,vy=innerHeight-rect.bottom,vw=rect.width,vh=rect.height;
-        R.clearDepth();
-        R.setScissorTest(true);
-        R.setViewport(vx,vy,vw,vh);
-        R.setScissor(vx,vy,vw,vh);
-        R.render(cctvScene,cctvCam);
-        R.setScissorTest(false);
-        R.setViewport(0,0,innerWidth,innerHeight);
-      }
-    }
-  }
 }
 
 function upd(dt,t){
@@ -3489,7 +3490,7 @@ function upd(dt,t){
       if(Math.hypot(tx-MA.position.x,tz-MA.position.z)<.35){MS.mode="idle";tx=null}
     }else if(MS.mode==="path"&&MS.queue&&MS.queue.length){
       const wp=MS.queue[0];
-      tx=wp.x;tz=wp.z;ms=2.85;
+      tx=wp.x;tz=wp.z;ms=3.85;
       if(Math.hypot(tx-MA.position.x,tz-MA.position.z)<.36){
         MS.queue.shift();
         if(!MS.queue.length){MS.mode="idle";tx=null}
