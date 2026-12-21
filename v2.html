@@ -1,0 +1,3487 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FOURWARD: BLACK CURRENT — M/S KESTREL-9</title>
+<style>
+:root{
+  --c:#43e3ff;
+  --a:#ffb347;
+  --r:#ff4757;
+  --g:#3ee089;
+  --bg:rgba(6,14,22,.93);
+  --bd:#1f586e;
+  --txt:#dceff5;
+  --mut:#89aebc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#02060a;color:var(--txt);font:15px/1.5 Bahnschrift,"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+canvas{position:fixed;inset:0;display:block;cursor:grab}
+canvas:active{cursor:grabbing}
+
+.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:20;background:rgba(2,8,14,.80);backdrop-filter:blur(4px);text-align:center;padding:18px;overflow:auto}
+.ov.on{display:flex}
+.bp{background-image:linear-gradient(rgba(67,227,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(67,227,255,.06) 1px,transparent 1px);background-size:38px 38px}
+
+h1{margin:0;font-size:clamp(32px,7.5vw,84px);letter-spacing:.28em;color:var(--c);text-shadow:0 0 32px rgba(67,227,255,.45);font-weight:700;padding-left:.28em}
+h2{margin:0 0 8px;letter-spacing:.22em;color:var(--a);font-size:clamp(14px,2.2vw,22px)}
+.sub{color:var(--mut);margin-bottom:20px;letter-spacing:.12em;font-size:13px}
+
+.btn{display:block;min-width:260px;margin:6px auto;padding:11px 22px;background:rgba(67,227,255,.08);border:1px solid #28758e;color:var(--txt);font:inherit;letter-spacing:.14em;cursor:pointer;transition:.16s;border-radius:3px}
+.btn:hover,.btn:focus{background:rgba(67,227,255,.22);border-color:var(--c);outline:0;box-shadow:0 0 18px rgba(67,227,255,.32)}
+.btn.sm{display:inline-block;min-width:auto;padding:7px 14px;margin:4px;font-size:13px;letter-spacing:.08em}
+.btn.amber{border-color:#9e6820;color:var(--a);background:rgba(255,179,71,.08)}
+.btn.amber:hover{background:rgba(255,179,71,.22);border-color:var(--a)}
+.btn.dev{border-color:#7a4a1a;color:var(--a);font-size:12px;min-width:210px}
+.btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+
+.pn{background:var(--bg);border:1px solid var(--bd);padding:14px 18px;box-shadow:0 8px 30px rgba(0,0,0,.55),0 0 22px rgba(0,170,220,.12);border-radius:4px}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5;display:none}
+#hud.on{display:block}
+#obj{position:absolute;left:16px;top:14px;max-width:min(440px,58vw)}
+#obj small{color:var(--a);letter-spacing:.2em;font-size:11px;display:block}
+#ot{font-size:15px;font-weight:600;margin-top:2px}
+#top{position:absolute;right:16px;top:14px;width:250px;text-align:right}
+#sec{font-size:11px;letter-spacing:.14em;color:var(--c);margin-bottom:4px}
+#bar{height:9px;border:1px solid #2a7f95;margin:4px 0;background:#07131c;border-radius:2px;overflow:hidden}
+#pw{height:100%;width:100%;background:linear-gradient(90deg,#1aa3bd,var(--c));transition:width .35s}
+#sys{font-size:12px;color:var(--mut);line-height:1.45}
+#sys b{color:var(--c)}#sys b.x{color:var(--r)}
+#hudBtns{position:absolute;right:16px;top:138px;display:flex;gap:6px;pointer-events:auto}
+.hbtn{background:var(--bg);border:1px solid var(--bd);color:var(--txt);padding:5px 10px;font:12px inherit;cursor:pointer;border-radius:3px;letter-spacing:.06em}
+.hbtn:hover{border-color:var(--c);color:var(--c)}
+
+#inv{position:absolute;left:16px;bottom:42px;display:flex;gap:6px;flex-wrap:wrap;max-width:62vw}
+.sl{padding:4px 9px;font-size:12px;border:1px solid #2a7f95;background:var(--bg);border-radius:3px}
+.sl.bonus{border-color:var(--g);color:#b9ffda}
+.sl.trap{border-color:#9e5932;color:#ffcaa6}
+
+#ctrlBar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11.5px;color:#8cb2c0;background:rgba(4,11,18,.78);border:1px solid rgba(40,100,124,.45);padding:4px 12px;border-radius:99px;white-space:nowrap;letter-spacing:.04em}
+#ctrlBar b{color:var(--c)}
+
+#pr{position:absolute;left:50%;bottom:106px;transform:translateX(-50%);padding:8px 18px;border:1px solid var(--c);background:var(--bg);display:none;letter-spacing:.06em;border-radius:4px;box-shadow:0 0 18px rgba(67,227,255,.25)}
+#pr kbd{background:var(--c);color:#00121b;padding:2px 8px;margin-right:8px;font-weight:700;border-radius:2px}
+#sb{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);width:min(820px,90vw);text-align:center;opacity:0;transition:.3s;text-shadow:0 2px 8px #000,0 0 6px #000;font-size:16px;background:rgba(3,10,16,.72);padding:6px 14px;border-radius:4px;border:1px solid rgba(67,227,255,.2)}
+#ms{position:absolute;right:16px;bottom:42px;font-size:12px;color:var(--mut);text-align:right;background:rgba(4,12,20,.75);padding:5px 10px;border:1px solid rgba(40,100,124,.4);border-radius:3px}
+#tt{position:absolute;left:50%;top:76px;transform:translateX(-50%);opacity:0;transition:.28s;padding:8px 18px;background:var(--bg);border:1px solid var(--a);color:var(--a);text-align:center;max-width:82vw;border-radius:4px;font-weight:600}
+
+/* Mouse-Look Crosshair & Lock Hint */
+#crosshair{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(220,245,255,.78);box-shadow:0 0 6px rgba(67,227,255,.85),0 0 0 1px rgba(0,0,0,.55);pointer-events:none;z-index:7;display:none}
+#lockHint{position:fixed;left:50%;top:116px;transform:translateX(-50%);padding:6px 14px;background:rgba(4,14,22,.82);border:1px solid rgba(67,227,255,.45);color:#bfefff;font-size:12px;letter-spacing:.06em;border-radius:99px;pointer-events:none;z-index:8;display:none}
+
+/* 3D Waypoint */
+#wp{position:fixed;z-index:6;pointer-events:none;display:none;transform:translate(-50%,-50%);text-align:center}
+#wp .dot{display:inline-block;padding:3px 9px;background:rgba(4,16,26,.85);border:1px solid var(--a);color:var(--a);font:700 11px Consolas,monospace;border-radius:3px;box-shadow:0 0 12px rgba(255,179,71,.35);white-space:nowrap}
+
+/* Banner */
+#bn{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:.8s;pointer-events:none;background:radial-gradient(circle,rgba(0,0,0,.45),transparent 65%)}
+
+/* Dialogue with Portrait */
+#dlg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(860px,93vw);display:none;z-index:16;border-color:var(--c)}
+#dlg.on{display:block}
+.dlgWrap{display:flex;gap:16px;align-items:flex-start}
+#dPort{width:76px;height:76px;flex:0 0 76px;border-radius:6px;border:1px solid #2b7b94;background:#071520;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#dPort canvas{position:static;width:76px;height:76px;display:block}
+.dlgBody{flex:1;min-width:0}
+#dn{font-weight:700;letter-spacing:.16em;margin-bottom:4px;font-size:13px}
+#dt{font-size:17px;min-height:2.7em;line-height:1.5;color:#eef9fc}
+#dh{text-align:right;font-size:12px;color:var(--mut);margin-top:6px}
+#dc{margin-top:8px}
+#dc .btn{text-align:left;text-transform:none;letter-spacing:.02em;width:100%;font-size:15px;padding:9px 14px;margin:5px 0}
+
+/* Container Loot Modal */
+#boxModal{z-index:22}
+#boxModal .pn{width:min(540px,94vw);text-align:left}
+.lootRow{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #1f586e;background:rgba(5,16,26,.85);padding:10px 12px;margin:8px 0;border-radius:4px}
+.lootInfo b{color:var(--c);display:block;font-size:15px}
+.lootInfo small{color:var(--mut);font-size:12.5px}
+.lootEmpty{color:var(--mut);font-style:italic;padding:12px 0}
+#boxRadio{display:none;margin-top:10px;padding:10px 12px;border:1px solid rgba(255,179,71,.42);border-left:3px solid var(--a);background:rgba(10,20,30,.92);border-radius:4px;font-size:13.5px;line-height:1.55}
+#boxRadio.on{display:block;animation:radioIn .2s ease}
+#boxRadio .rLine{margin:4px 0}
+#boxRadio .rPl{color:#b8eaff}
+#boxRadio .rMa{color:#ffe1b3}
+@keyframes radioIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Evidence Board */
+#evidence .pn{width:min(880px,95vw);max-height:86vh;overflow:auto;text-align:left}
+.evGrid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:10px}
+@media(max-width:740px){.evGrid{grid-template-columns:1fr}}
+.evCard{border:1px solid #225468;padding:10px 12px;margin:7px 0;background:rgba(4,14,22,.88);cursor:pointer;border-radius:4px;transition:.15s}
+.evCard:hover{border-color:var(--c)}
+.evCard.sel{border-color:var(--a);background:rgba(255,179,71,.12);box-shadow:0 0 12px rgba(255,179,71,.25)}
+.evCard b{color:var(--c);font-size:14px}
+.evCard .evLoc{font-size:11px;color:var(--a);margin:2px 0 4px}
+.evSolved{border:1px solid var(--g);background:rgba(62,224,137,.08);padding:10px 12px;margin:8px 0;border-radius:4px}
+.evSolved b{color:var(--g)}
+
+/* Record / Log */
+#rec{z-index:18;font-family:Consolas,monospace;color:#8cffb9}
+#rec .pn{border-color:#2f8f5a;max-width:640px;text-align:left;font-size:16px;line-height:1.65}
+
+#fade{position:fixed;inset:0;background:#000;opacity:1;transition:opacity .7s;z-index:30;pointer-events:none}
+
+/* Map */
+#mg{display:grid;grid-template-columns:repeat(5,minmax(145px,188px));gap:10px;margin:14px 0;max-width:1000px;max-height:60vh;overflow:auto;padding:5px}
+.sc{border:1px solid #1f6d84;padding:11px;text-align:left;background:rgba(6,20,32,.88);min-height:108px;cursor:pointer;border-radius:4px}
+.sc i{font-style:normal;font-size:24px;color:var(--c)}.sc b{display:block;letter-spacing:.08em;font-size:12.5px;margin-top:2px}
+.sc u{text-decoration:none;display:block;margin-top:6px;font-size:11.5px}.sc small{color:var(--mut);font-size:11px}
+.sc.open{border-color:var(--c);box-shadow:0 0 14px rgba(67,227,255,.28)}
+.sc.done{border-color:var(--g)}.sc.done i,.sc.done u{color:var(--g)}
+.sc.lock{opacity:.52;border-style:dashed}.sc.lock i,.sc.lock u{color:#8a99a3}
+@media(max-width:820px){#mg{grid-template-columns:repeat(2,1fr)}}
+
+label{display:block;margin:10px 0;text-align:left;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--c)}
+
+/* Story Intro Card */
+#storyIntro{position:fixed;inset:0;z-index:28;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 42%,rgba(5,24,38,.55),rgba(0,4,10,.94) 75%);backdrop-filter:blur(3px)}
+#storyIntro.on{display:flex}
+#storyIntro .storyCard{width:min(700px,94vw);padding:clamp(20px,3.5vw,34px);border:1px solid rgba(67,227,255,.55);background:linear-gradient(145deg,rgba(4,16,28,.96),rgba(5,10,18,.93));box-shadow:0 0 50px rgba(0,190,255,.18);text-align:left;position:relative;border-radius:5px}
+#storyIntro .storyCard:before{content:"M/S KESTREL-9 // ACİL GÜVERTE ANONSU";display:block;color:var(--c);font:11px Consolas,monospace;letter-spacing:.22em;margin-bottom:14px}
+#storyIntro h2{font-size:clamp(18px,2.8vw,26px);letter-spacing:.14em;margin-bottom:12px}
+#storyIntro p{color:#c9dfe7;font-size:clamp(14px,1.6vw,16px);line-height:1.72;margin:8px 0}
+#storyIntro .storyMeta{border-top:1px solid #245064;margin-top:16px;padding-top:12px;color:var(--mut);font:12px/1.65 Consolas,monospace}
+#storyIntro .btn{margin:18px 0 0;min-width:230px}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div id="obj" class="pn"><small>TELSİZ DİREKTİFİ / GÖREV</small><div id="ot">…</div></div>
+  <div id="top" class="pn">
+    <div id="sec"></div>
+    <div>GÜVERTE GÜCÜ <b id="pv">100</b>%</div>
+    <div id="bar"><div id="pw"></div></div>
+    <div id="sys"></div>
+  </div>
+  <div id="hudBtns">
+    <button class="hbtn" id="hbEv" title="Delil Panosu (J)">Deliller [J] <span id="evCnt">0</span></button>
+    <button class="hbtn" id="hbInv" title="Çanta (Tab)">Çanta [Tab]</button>
+    <button class="hbtn" id="hbMus" title="Müzik Aç/Kapa (N)">Müzik: Açık</button>
+    <button class="hbtn" id="hbPause" title="Duraklat (Esc)">Menü</button>
+  </div>
+  <div id="inv"></div>
+  <div id="ms"></div>
+  <div id="tt"></div>
+  <div id="sb"></div>
+  <div id="pr"></div>
+  <div id="ctrlBar"><b>WASD / Oklar:</b> Yürü · <b>Shift:</b> Koş · <b>Ekrana Tıkla + Fare:</b> Serbest Yön Al (Esc: İmleç) · <b>E:</b> Etkileşim · <b>Tab:</b> Çanta · <b>J:</b> Delil</div>
+</div>
+
+<div id="crosshair"></div>
+<div id="lockHint">Fare ile yön almak için ekrana tıkla (imleç ekrandan çıkmaz · Esc: serbest bırak)</div>
+<div id="wp"><span class="dot" id="wpTxt">◆ HEDEF</span></div>
+
+<div id="dlg" class="pn">
+  <div class="dlgWrap">
+    <div id="dPort"></div>
+    <div class="dlgBody">
+      <div id="dn"></div>
+      <div id="dt"></div>
+      <div id="dc"></div>
+      <div id="dh">E / Boşluk / tıkla: devam</div>
+    </div>
+  </div>
+</div>
+
+<div id="boxModal" class="ov">
+  <div class="pn">
+    <h2 id="boxTitle">DOLAP</h2>
+    <div id="boxDesc" style="color:var(--mut);font-size:13px;margin-bottom:10px"></div>
+    <div id="boxList"></div>
+    <div id="boxRadio"></div>
+    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <span style="font-size:12px;color:var(--mut)">Çanta: <b id="boxCap" style="color:var(--c)">0/6</b> · Hepsini almak zorunda değilsin</span>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn sm amber" id="boxAsk">📡 Mara'ya Sor</button>
+        <button class="btn sm" id="boxClose">KAPAT [Esc]</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="evidence" class="ov">
+  <div class="pn">
+    <h2>M/S KESTREL-9 // DELİL & ÇELİŞKİ PANOSU</h2>
+    <p style="color:var(--mut);font-size:13.5px;margin:4px 0 10px">Soldan <b>birbiriyle çelişen 2 kanıtı</b> seçip eşleştir. Her yakaladığın çelişki, <b>BLACK CURRENT</b> örtbasının bir perdesini açar.</p>
+    <div class="evGrid">
+      <div>
+        <div style="font-size:12px;color:var(--c);letter-spacing:.12em;margin-bottom:6px">TOPLANAN KANITLAR (<span id="evTotal">0</span>)</div>
+        <div id="evidenceList"></div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--g);letter-spacing:.12em;margin-bottom:6px">YAKALANAN ÇELİŞKİLER (<span id="evMatchCnt">0</span>/4)</div>
+        <div id="evidenceMatches"></div>
+        <div id="evidenceFeedback" style="margin-top:8px;font-size:13px;color:var(--a);min-height:22px"></div>
+        <div id="evidenceTheory" style="border-top:1px solid #245064;margin-top:12px;padding-top:10px;color:#b4d6e2;font-size:13px"></div>
+      </div>
+    </div>
+    <button class="btn" id="evidenceClose" style="margin-top:14px">OYUNA DÖN</button>
+  </div>
+</div>
+
+<div id="rec" class="ov">
+  <div class="pn">
+    <div id="rt"></div>
+    <div style="color:var(--mut);font-size:12px;margin-top:12px">E / Boşluk / tıkla: kapat</div>
+  </div>
+</div>
+
+<div id="bn"><h2 id="b1"></h2><div id="b2" class="sub"></div></div>
+
+<div id="title" class="ov bp on">
+  <h1>FOURWARD</h1>
+  <h2 style="letter-spacing:.55em">BLACK CURRENT</h2>
+  <div class="sub">M/S KESTREL-9 · OTONOM OKYANUS YOLCU GEMİSİ · 2049 · OYNANABİLİR DEMO (BÖLÜM 01–02)</div>
+  <div style="max-width:650px;margin:-8px auto 20px;color:#a5c7d3;font-size:13.5px;line-height:1.68">
+    Atlantik ortasında giden otonom yolcu gemisi <b>M/S KESTREL-9</b>'da gece yarısı ışıklar söndü, üst güverte bir anda sessizleşti ve alt bölmeler kilitlendi. Sıradan bir <b>yolcu</b> olarak telsizdeki <b>Başmühendis Mara Voss</b>'un tarifiyle çıkış yolu aç ve tahliye sirenlerinin neden çalmadığını çöz.
+  </div>
+  <button class="btn" id="bNew">YENİ OYUN (BÖLÜM 01)</button>
+  <button class="btn" id="bCont">DEVAM ET</button>
+  <button class="btn" id="bMainMap">GEMİ GÜVERTE HARİTASI</button>
+  <button class="btn" id="bSet">AYARLAR & MÜZİK</button>
+  <button class="btn dev" id="bTest2B">[SUNUM / TEST] BÖLÜM 2B: ELEKTRONİK ODA & CCTV</button>
+  <button class="btn dev" id="bRst">[TEST] İLERLEMEYİ SIFIRLA</button>
+</div>
+
+<div id="mapv" class="ov bp">
+  <h2>M/S KESTREL-9 // 15 GÜVERTELİK SEFER HARİTASI</h2>
+  <div id="dm" style="display:none"><h1 style="font-size:clamp(22px,3.8vw,40px)">DEMO TAMAMLANDI</h1></div>
+  <div id="mg"></div>
+  <div id="tz" class="pn" style="max-width:720px;display:none;margin-top:6px"></div>
+  <button class="btn" id="bMapBack" style="margin-top:12px">GERİ</button>
+</div>
+
+<div id="pause" class="ov">
+  <div class="pn" style="min-width:300px">
+    <h2>DURAKLATILDI</h2>
+    <button class="btn" id="pRes">DEVAM ET</button>
+    <button class="btn" id="pEv">DELİL PANOSU [J]</button>
+    <button class="btn" id="pMap">GÜVERTE HARİTASI</button>
+    <button class="btn" id="pSet">AYARLAR & MÜZİK</button>
+    <button class="btn" id="pHelp">KONTROLLER</button>
+    <button class="btn" id="pRe">BÖLÜMÜ YENİDEN BAŞLAT</button>
+    <button class="btn" id="pTit">ANA MENÜ</button>
+  </div>
+</div>
+
+<div id="set" class="ov">
+  <div class="pn" style="width:min(450px,92vw)">
+    <h2>AYARLAR & SES</h2>
+    <label>Fare kamera hassasiyeti<input type="range" id="ss" min=".3" max="2.4" step=".1"></label>
+    <label>Efekt ve telsiz sesi<input type="range" id="sv" min="0" max="1" step=".05"></label>
+    <label>Müzik seviyesi<input type="range" id="smv" min="0" max="1" step=".05"></label>
+    <label><input type="checkbox" id="smx"> Arka plan müziği açık (telifsiz dinamik ambient)</label>
+    <label><input type="checkbox" id="sbx"> Telsiz alt yazıları açık</label>
+    <div style="border-top:1px solid #1f586e;margin:12px 0;padding-top:10px;text-align:left">
+      <div style="font-size:12px;color:var(--a);margin-bottom:4px">ANA MENÜ MÜZİĞİ (İSTEĞE BAĞLI)</div>
+      <div style="font-size:11.5px;color:var(--mut);margin-bottom:6px">GitHub'da <code>assets/audio/menu.mp3</code> varsa ana menüde otomatik çalar; yerelden test etmek için buradan seçebilirsin:</div>
+      <input type="file" id="menuPick" accept="audio/*" style="font-size:12px;color:var(--txt);max-width:100%;margin-bottom:10px">
+      <div style="font-size:12px;color:var(--c);margin-bottom:4px">OYUN İÇİ KEŞİF MÜZİĞİ (İSTEĞE BAĞLI)</div>
+      <div style="font-size:11.5px;color:var(--mut);margin-bottom:6px">GitHub'da <code>assets/audio/bgm.mp3</code> yoksa dahili derin deniz gerilim müziği çalar:</div>
+      <input type="file" id="mp3Pick" accept="audio/*" style="font-size:12px;color:var(--txt);max-width:100%">
+    </div>
+    <button class="btn" id="sBack">GERİ</button>
+  </div>
+</div>
+
+<div id="help" class="ov">
+  <div class="pn" style="text-align:left;max-width:500px">
+    <h2>KONTROLLER</h2>
+    <b>W A S D</b> veya <b>Ok Tuşları</b> — Yürü / yana kay<br>
+    <b>Shift</b> — Hızlı yürü / koş<br>
+    <b>Fare (ekrana tıkla)</b> — Serbest yön al (imleç ekrandan çıkmaz, Esc ile serbest bırak)<br>
+    <b>E</b> — Dolap/sandık ara, konuş, düzenek kur<br>
+    <b>Boşluk / E / Tıkla</b> — Diyalog ilerlet<br>
+    <b>1–3</b> — Diyalog seçimi<br>
+    <b>Tab</b> — Çanta (gereksiz eşyayı atabilirsin)<br>
+    <b>J</b> — Delil & Çelişki Panosu · <b>N</b> — Müzik · <b>Esc</b> — Menü
+    <button class="btn" id="hBack" style="margin-top:14px">GERİ</button>
+  </div>
+</div>
+
+<div id="invp" class="ov">
+  <div class="pn" style="width:min(520px,92vw);text-align:left">
+    <h2>ÇANTA (<span id="ic">0</span>/6)</h2>
+    <div style="font-size:12px;color:var(--mut);margin-bottom:8px">Gereksiz gördüğün parçaları bırakıp yer açabilirsin.</div>
+    <div id="il"></div>
+    <button class="btn sm" id="invClose" style="margin-top:10px">KAPAT [Tab]</button>
+  </div>
+</div>
+
+<div id="cc" class="ov bp">
+  <h1 style="font-size:clamp(24px,4.8vw,52px)">BÖLÜM 01 TAMAMLANDI</h1>
+  <div class="sub">GÜVERTE -2 // BASINÇ KORİDORU AÇILDI</div>
+  <div id="cSum" class="pn" style="max-width:600px;margin-bottom:14px;text-align:left;font-size:14px;color:#c3dce5"></div>
+  <button class="btn" id="cBtn">BÖLÜM 02'YE GEÇ</button>
+  <button class="btn" id="cMapBtn">GÜVERTE HARİTASI</button>
+</div>
+
+<div id="nm" class="ov bp">
+  <h2>YOLCU KAYDI</h2>
+  <div class="sub">M/S KESTREL-9 · Kabin bilekliğin üzerindeki adın?</div>
+  <input id="ni" maxlength="16" placeholder="Adını yaz (ör. Hilmi)" style="padding:12px 16px;font:inherit;font-size:19px;background:#06141f;color:var(--txt);border:1px solid var(--c);text-align:center;margin-bottom:14px;border-radius:3px;width:260px">
+  <button class="btn" id="nGo">BÖLÜM 01'E BAŞLA</button>
+</div>
+
+<div id="storyIntro" aria-hidden="true">
+  <div class="storyCard">
+    <h2>BÖLÜM 01 — KARGO HAVA KİLİDİ</h2>
+    <p><b>Saat 02:14.</b> Atlantik geçişindeki otonom yolcu gemisi <b>M/S KESTREL-9</b>'da bütün ışıklar bir anda kesildi. Ne anons yapıldı ne de siren çaldı; üst güverte geçitleri otomatik olarak mühürlendi.</p>
+    <p>Çıkış yolu ararken kendini su hattının altındaki kargo güvertesinde buldun. Etrafta kimse yok — yalnızca doğu duvarındaki ağır çelik kapının arkasından boğuk vurma sesleri geliyor.</p>
+    <div class="storyMeta">İPUCU: Etraftaki dolap ve sandıkları karıştırabilir, kararsız kalırsan telsizden Mara'ya sorabilirsin.<br>Çantan en fazla 6 parça alır — her gördüğünü toplaman gerekmez.</div>
+    <button class="btn" id="storyStart">GÜVERTEYE İN</button>
+  </div>
+</div>
+
+<div id="fade"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),
+      V=(x,y,z)=>new THREE.Vector3(x,y,z),
+      cl=(v,a,b)=>Math.max(a,Math.min(b,v)),
+      ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+
+/* ==================== SAVE STATE ==================== */
+const KEY="fourward_kestrel9_v4";
+let S={v:4,name:"Yolcu",done:[],trust:0,doubt:0,coop:0,sens:1.0,vol:.7,mvol:.45,musicOn:true,subs:true,power:100};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===4)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ==================== HYBRID ROYALTY-FREE AUDIO ENGINE ==================== */
+let AC=null,SFX_G=null,MUS_G=null,musicTimer=null,musicTension=0;
+let customAudioEl=null,usingFileMusic=false;
+let menuAudioEl=null,hasMenuMusic=false,repoAudioChecked=false;
+
+function initAudio(){
+  if(!AC){
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    SFX_G=AC.createGain();SFX_G.gain.value=S.vol;SFX_G.connect(AC.destination);
+    MUS_G=AC.createGain();MUS_G.gain.value=0;MUS_G.connect(AC.destination);
+    startProceduralMusic();
+    tryAutoRepoMusic();
+  }
+  if(AC.state==="suspended")AC.resume();
+  syncMusicVolume();
+}
+
+function syncMusicVolume(){
+  const inPlay=G.mode==="play";
+  const wantMenu=S.musicOn&&!inPlay&&hasMenuMusic&&!!menuAudioEl;
+  const wantCustomBgm=S.musicOn&&inPlay&&usingFileMusic&&!!customAudioEl;
+  const wantProc=S.musicOn&&!wantMenu&&!wantCustomBgm;
+
+  if(MUS_G&&AC){
+    MUS_G.gain.setTargetAtTime(wantProc?S.mvol:0,AC.currentTime,.35);
+  }
+  if(menuAudioEl){
+    menuAudioEl.volume=S.musicOn?cl(S.mvol*.85,0,1):0;
+    if(wantMenu){
+      if(menuAudioEl.paused)menuAudioEl.play().catch(()=>{});
+    }else if(!menuAudioEl.paused){
+      menuAudioEl.pause();
+    }
+  }
+  if(customAudioEl){
+    customAudioEl.volume=S.musicOn?S.mvol:0;
+    if(wantCustomBgm){
+      if(customAudioEl.paused)customAudioEl.play().catch(()=>{});
+    }else if(!customAudioEl.paused){
+      customAudioEl.pause();
+    }
+  }
+  $("hbMus").textContent="Müzik: "+(S.musicOn?"Açık":"Kapalı");
+  $("smx").checked=S.musicOn;
+}
+
+function tryAutoRepoMusic(){
+  if(repoAudioChecked)return;
+  repoAudioChecked=true;
+  // Ana menü ve bölüm geçişleri için epik tema: assets/audio/menu.mp3 (veya kök dizinde menu.mp3)
+  fetch("assets/audio/menu.mp3",{method:"HEAD"}).then(r=>{
+    if(r.ok)loadMenuMusicUrl("assets/audio/menu.mp3",false);
+    else return fetch("menu.mp3",{method:"HEAD"}).then(r2=>{if(r2.ok)loadMenuMusicUrl("menu.mp3",false)});
+  }).catch(()=>{});
+  // Oyun içi keşif müziği: assets/audio/bgm.mp3 varsa onu kullanır, yoksa dahili koyu denizaltı ambient çalar.
+  fetch("assets/audio/bgm.mp3",{method:"HEAD"}).then(r=>{
+    if(r.ok)loadCustomMusicUrl("assets/audio/bgm.mp3",false);
+  }).catch(()=>{});
+}
+
+function loadMenuMusicUrl(url,notify=true){
+  if(!menuAudioEl){
+    menuAudioEl=new Audio();
+    menuAudioEl.loop=true;
+    menuAudioEl.crossOrigin="anonymous";
+  }
+  menuAudioEl.src=url;
+  hasMenuMusic=true;
+  syncMusicVolume();
+  if(notify)toast("Ana menü müziği yüklendi.",2400);
+}
+
+function loadCustomMusicUrl(url,notify=true){
+  if(!customAudioEl){
+    customAudioEl=new Audio();
+    customAudioEl.loop=true;
+    customAudioEl.crossOrigin="anonymous";
+  }
+  customAudioEl.src=url;
+  usingFileMusic=true;
+  syncMusicVolume();
+  if(notify)toast("Oyun içi keşif müziği yüklendi.",2400);
+}
+
+function startProceduralMusic(){
+  // Deep ocean liner hull drone + moody ambient chords + sonar ping (100% royalty-free Web Audio)
+  const drone1=AC.createOscillator(),drone2=AC.createOscillator(),df=AC.createBiquadFilter(),dg=AC.createGain();
+  drone1.type="sine";drone1.frequency.value=55; // A1
+  drone2.type="triangle";drone2.frequency.value=82.41; // E2
+  df.type="lowpass";df.frequency.value=165;
+  dg.gain.value=.14;
+  drone1.connect(df);drone2.connect(df);df.connect(dg);dg.connect(MUS_G);
+  drone1.start();drone2.start();
+
+  const chords=[[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66],[164.81,220,246.94]];
+  let step=0;
+  musicTimer=setInterval(()=>{
+    if(!AC||AC.state!=="running"||!S.musicOn||(G.mode==="play"&&usingFileMusic)||(G.mode!=="play"&&hasMenuMusic))return;
+    const now=AC.currentTime;
+    const ch=chords[step%chords.length];
+    // Slow warm pad swell
+    ch.forEach((freq,idx)=>{
+      const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+      o.type=idx===0?"triangle":"sine";
+      o.frequency.setValueAtTime(freq*(musicTension>.5?.94:1),now);
+      f.type="lowpass";f.frequency.setValueAtTime(520+musicTension*340,now);
+      g.gain.setValueAtTime(.0001,now);
+      g.gain.linearRampToValueAtTime(.038/(idx+1),now+2.2);
+      g.gain.exponentialRampToValueAtTime(.0008,now+5.8);
+      o.connect(f);f.connect(g);g.connect(MUS_G);
+      o.start(now);o.stop(now+6.0);
+    });
+    // Distant maritime sonar ping every other bar
+    if(step%2===1){
+      const ping=AC.createOscillator(),pg=AC.createGain();
+      ping.type="sine";ping.frequency.setValueAtTime(musicTension>.5?620:880,now+1.4);
+      pg.gain.setValueAtTime(.0001,now+1.4);
+      pg.gain.linearRampToValueAtTime(.026,now+1.45);
+      pg.gain.exponentialRampToValueAtTime(.0005,now+3.2);
+      ping.connect(pg);pg.connect(MUS_G);
+      ping.start(now+1.4);ping.stop(now+3.3);
+    }
+    // Tension sub-pulse when danger active
+    if(musicTension>.4){
+      for(let b=0;b<4;b++){
+        const sub=AC.createOscillator(),sg=AC.createGain(),t0=now+b*1.1;
+        sub.type="sawtooth";sub.frequency.setValueAtTime(48,t0);
+        const sf=AC.createBiquadFilter();sf.type="lowpass";sf.frequency.value=120;
+        sg.gain.setValueAtTime(.07,t0);sg.gain.exponentialRampToValueAtTime(.001,t0+.45);
+        sub.connect(sf);sf.connect(sg);sg.connect(MUS_G);
+        sub.start(t0);sub.stop(t0+.5);
+      }
+    }
+    step++;
+  },5400);
+}
+
+function tone(f,d=.14,t="sine",v=.12,s=0){
+  if(!AC)return;
+  const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+s;
+  o.type=t;o.frequency.setValueAtTime(f,n);
+  g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);
+  o.connect(g);g.connect(SFX_G);o.start(n);o.stop(n+d);
+}
+function clank(){tone(160,.09,"triangle",.18,0);tone(280,.11,"square",.07,.04)}
+function radioStatic(d=.38,v=.13){
+  if(!AC)return;
+  const b=AC.createBuffer(1,Math.floor(AC.sampleRate*d),AC.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*.75;
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),n=AC.currentTime;
+  s.buffer=b;f.type="bandpass";f.frequency.value=1850;f.Q.value=1.7;
+  g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);
+  s.connect(f);f.connect(g);g.connect(SFX_G);s.start(n);
+  tone(1320,.035,"sine",.05,0);tone(960,.04,"sine",.04,d*.75);
+}
+function doorKnock(count=3){
+  if(!AC)return;
+  for(let k=0;k<count;k++){
+    const dt0=k*.29+(k===2?.06:0),n=AC.currentTime+dt0;
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type="triangle";o.frequency.setValueAtTime(102,n);o.frequency.exponentialRampToValueAtTime(46,n+.16);
+    g.gain.setValueAtTime(.32,n);g.gain.exponentialRampToValueAtTime(.001,n+.19);
+    o.connect(g);g.connect(SFX_G);o.start(n);o.stop(n+.2);
+    // Metallic clang overtone
+    const b=AC.createBuffer(1,Math.floor(AC.sampleRate*.12),AC.sampleRate),a=b.getChannelData(0);
+    for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+    const s=AC.createBufferSource(),f=AC.createBiquadFilter(),ng=AC.createGain();
+    s.buffer=b;f.type="bandpass";f.frequency.value=360;f.Q.value=3.2;
+    ng.gain.setValueAtTime(.22,n);ng.gain.exponentialRampToValueAtTime(.001,n+.11);
+    s.connect(f);f.connect(ng);ng.connect(SFX_G);s.start(n);
+  }
+}
+function rumble(d=2.5,v=.45){
+  if(!AC)return;
+  const b=AC.createBuffer(1,Math.floor(AC.sampleRate*d),AC.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=b;f.type="lowpass";f.frequency.value=240;
+  g.gain.setValueAtTime(v,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+d);
+  s.connect(f);f.connect(g);g.connect(SFX_G);s.start();
+}
+
+/* ==================== GAME DATA & PORTRAITS ==================== */
+const G={mode:"title",ch:0,busy:0,paused:false,inv:[],f:{},dim:1,activeSpeaker:null,ch1Method:""};
+let F=G.f,nx=null,pk=null,A=[],bt=null,tt2=null,activeBox=null;
+
+const SPEAKERS={
+  MARA:{name:"MARA VOSS · BAŞMÜHENDİS",color:"#ffb347",skin:"#e3b393",hair:"#3d2215",suit:"#c46822",eyes:"#456e62",female:true},
+  PLAYER:{name:"YOLCU",color:"#43e3ff",skin:"#cfa082",hair:"#231914",suit:"#1f435c",eyes:"#3b312a",female:false},
+  ILYAS:{name:"İLYAS DEMİR · MAKİNE TEKNİSYENİ",color:"#d4a86a",skin:"#b37e61",hair:"#1a1715",suit:"#2d574f",eyes:"#2c231e",beard:true,hat:"#e8b82e"},
+  ECE:{name:"ECE YALIN · GEMİ GÜVENLİĞİ",color:"#9ed8ff",skin:"#d9a68b",hair:"#1f1822",suit:"#344557",eyes:"#3f5568",female:true},
+  SELIN:{name:"DR. SELİN ARAS · GEMİ DOKTORU",color:"#88e0ff",skin:"#dfb299",hair:"#1a1d2b",suit:"#cfd9e0",eyes:"#3b4f5c",female:true,glasses:true},
+  EMRE:{name:"EMRE KAYA · BAKIM TEKNİSYENİ",color:"#f0b76d",skin:"#bf896a",hair:"#211a16",suit:"#5e4e3d",eyes:"#30241e",beard:true},
+  KEREM:{name:"KEREM ARSLAN · GÜVENLİK AMİRİ",color:"#63d7bd",skin:"#c89274",hair:"#261f1b",suit:"#273c47",eyes:"#2c3d45",beard:true,cap:true},
+  WARDEN:{name:"WARDEN · OTONOM GEMİ SİSTEMİ",color:"#ff4757",ai:true},
+  KAYIT:{name:"SES KAYDI · 02:14",color:"#7dffb0",ai:true},
+  SISTEM:{name:"GÜVERTE NOTU",color:"#7dffb0",ai:true}
+};
+
+const ITEMS={
+  beam:{name:"Çelik Destek Kirişi",icon:"🔩",desc:"Kalın profil çelik kiriş. Ağır yükleri ve baskıyı taşıyacak kadar sağlam."},
+  pulley:{name:"Ağır Yük Makarası",icon:"⚙️",desc:"Dökme çelik kasnaklı yük makarası. Rulmanları yağlı, rahat dönüyor."},
+  cable:{name:"Çelik Halat",icon:"🧵",desc:"Örgülü kalın çelik halat, kilitli kancaları sağlam duruyor."},
+  jack:{name:"Hidrolik Kriko",icon:"🔧",desc:"5 ton kapasiteli kompakt silindir kriko. Alt bağlantı valfi açık."},
+  hose:{name:"Yüksek Basınç Hortumu",icon:"➰",desc:"Çelik örgülü hidrolik hortum. Sızdırmaz rekorları eksiksiz."},
+  rustchain:{name:"Paslı Demir Zincir",icon:"⛓️",desc:"Tuzlu su yemiş eski zincir. Baklalarında derin korozyon ve çatlaklar var."},
+  bolts:{name:"M12 Cıvata Kutusu",icon:"📦",desc:"Karışık boyutlarda standart montaj cıvatası ve somunlar."},
+  emptyo2:{name:"Oksijen Tüpü",icon:"🧪",desc:"Acil solunum tüpü. Üstündeki basınç ibresi sıfırda duruyor."},
+  fuse:{name:"40A Yedek Sigorta",icon:"🔌",desc:"Yüksek akım hattı için sağlam sigorta kartuşu. Camı temiz, yanık izi yok."},
+  motor:{name:"Yardımcı Kaldırma Motoru",icon:"🔋",desc:"Kompakt 24V elektrik motoru. Dişli mili sorunsuz dönüyor."},
+  weight:{name:"Dökme Karşı Ağırlık",icon:"⬛",desc:"Ray kılavuzuna oturan ağır dökme demir denge bloğu."},
+  cell:{name:"Acil Güç Hücresi",icon:"⚡",desc:"Şarj göstergesi yeşil yanan yedek lityum güç ünitesi."},
+  wornbelt:{name:"Eski V-Kayışı",icon:"⭕",desc:"Yüzeyi kurumuş ve çatlamış kauçuk aktarım kayışı."},
+  cap:{name:"Yedek Kapasitör",icon:"🔋",desc:"Yüksek gerilim regülatör kapasitörü. Güç panosu yuvasına uygun."},
+  caliper:{name:"Dijital Kumpas",icon:"📏",desc:"Mil ve yatak çapı ölçmeye yarayan hassas çelik kumpas."},
+  multimeter:{name:"Dijital Multimetre",icon:"📟",desc:"Gerilim ve akım yükü ölçen el tipi test cihazı. Pili dolu."},
+  bearing:{name:"Rulman Bileziği",icon:"⚙️",desc:"Eski bir milden sökülmüş, bilyaları dağılmış çelik yatak bileziği."},
+  copper:{name:"Bakır İletken Bobini",icon:"🧵",desc:"İnce kesitli sarılı bakır tel. Düşük akımlı sinyal devreleri için."},
+  sealant:{name:"Sızdırmazlık Macunu",icon:"🧴",desc:"Deniz tipi kauçuk bazlı yalıtım tüpü. Küçük boru sızıntıları için."},
+  sensor:{name:"Basınç Sensörü",icon:"📡",desc:"Sökülmüş analog manometre sensörü. Kablo ucu kesik."},
+  backup_drive:{name:"Yedek Kayıt Modülü (B-02)",icon:"💾",desc:"02:14 tarihli 4 numaralı kamera önbelleğini tutan korumalı veri kartuşu."},
+  pcb:{name:"Yanmış Devre Kartı",icon:"🟩",desc:"Kondansatörleri şişmiş eski sunucu kontrol kartı. İşe yaramaz durumda."}
+};
+
+const DECKS=[
+  "KARGO HAVA KİLİDİ (-2. GÜVERTE)","BASINÇ KORİDORU & SIĞINAK","ANA MAKİNE DAİRESİ","KÖPRÜÜSTÜ ARŞİVİ",
+  "MARA'NIN KABİNİ","SU ALTI BALAST HATTI","SOĞUK KARGO BÖLMESİ","KARA KUTU ODASI",
+  "FİLİKA GÜVERTESİ","DÖRT YÖN KAVŞAĞI","KAYIP YOLCU SALONU","YANKI KORİDORU",
+  "KARANTİNA BÖLMESİ","WARDEN ÇEKİRDEĞİ","SON SOS SİNYALİ"
+];
+
+const CLUES={
+  log_maintenance:{title:"Kapatma Yetki Kaydı",where:"Bölüm 1 · Doğu Terminali",text:"Teknik güverte kilitleme emri M. VOSS erişim kartıyla onaylanmış görünüyor."},
+  pump_stamp:{title:"Pompa Odası Zaman Damgası",where:"Bölüm 2 · Koridor Panosu",text:"M. Voss, kapatma emri basıldığı saniyelerde 3 güverte aşağıdaki pompa odasında arıza fişi açmış."},
+  camera_gap:{title:"12 Dakikalık Kamera Kesintisi",where:"Bölüm 1 · Ece Yalın İfadesi",text:"Kameralar 02:14–02:26 arası güvenlik masasından değil, merkezi insan anahtarıyla silinmiş."},
+  shift_audio:{title:"02:14 Vardiya Ses Kaydı",where:"Bölüm 1 · Haberleşme Masası",text:"Kayıttaki görevli tahliye sireninin hiç çalmadığını ama merkeze 'tahliye tamam' geçildiğini söylüyor."},
+  crew_badge:{title:"İlyas'ın Çekirdek Tanıklığı",where:"Bölüm 1 · İlyas Demir",text:"Kapatmadan hemen önce WARDEN odasına üst güverte kimliği taşıyan biri girmiş."},
+  pressure_trace:{title:"Elle Sabitlenmiş Basınç Vanası",where:"Bölüm 2 · Basınç Hattı",text:"Bölme vanası otomatik arıza değil; biri elle kilitleyip çıkışı kapatmış."},
+  med_note:{title:"Değiştirilmiş Yolcu & Ekip Listesi",where:"Bölüm 2 · Dr. Selin Aras",text:"Kayıp görünen yolcular ve araştırmacılar filikalara değil, Alt Güverte-3'e sevk edilmiş."},
+  oxygen_log:{title:"Yaşam Destek Oksijen Grafiği",where:"Bölüm 2 · Emre Kaya / Konsol",text:"Sözde tahliyeden saatler sonra bile Alt Güverte-3'e tam kapasite temiz hava basılıyor."},
+  security_witness:{title:"7714 Nolu Yönetici Kartı",where:"Bölüm 2 · Kerem Arslan",text:"İki gemi yöneticisi tahliye öncesi WARDEN konsoluna sonu 7714 olan kartı okuttu."},
+  warden_fragment:{title:"BLACK CURRENT Protokolü",where:"Bölüm 2 · Kontrol Terminali",text:"Protokol tahliyeyi reddetmiş; ancak sistem bunu otonom değil, harici yönetici komutuyla başlatmış."},
+  masked_cctv:{title:"02:14 CCTV — Siyah Maskeli Kişi",where:"Bölüm 2B · Elektronik Sistemler Odası",text:"Kapüşonlu ve keskin açılı siyah maskeli biri önce Mara'nın kopyalanmış kartını, ardından 7714 nolu kartı okutup tahliye sirenini kapatıyor."}
+};
+
+const CONTRADICTIONS=[
+  {id:"c1",a:"log_maintenance",b:"pump_stamp",title:"MARA'NIN KARTI KOPYALANMIŞ",desc:"Kapatma emrinde Mara'nın adı geçse de aynı dakika pompa odasındaydı. Biri onun yetkisini sahte olarak kullanmış."},
+  {id:"c2",a:"camera_gap",b:"shift_audio",title:"TAHLİYE HİÇ BAŞLAMAMIŞ — KASTİ ÖRTBAS",desc:"Siren çalmadan kameralar 12 dakika silinip dışarıya 'tahliye tamam' raporu verilmiş."},
+  {id:"c3",a:"med_note",b:"oxygen_log",title:"ALT GÜVERTE-3'TE HAYATTA KALANLAR VAR",desc:"Ölü/tahliye gösterilen yolcu ve ekip aslında aşağıya taşınmış ve yaşam destek hâlâ çalışıyor."},
+  {id:"c4",a:"security_witness",b:"warden_fragment",title:"SUÇLU YAPAY ZEKÂ DEĞİL, 7714 NOLU YÖNETİCİ",desc:"WARDEN kontrolden çıkmadı; iki gemi yöneticisi 7714 nolu kartla karantinayı bilerek kilitledi."}
+];
+
+let foundClues=[],solvedMatches=[],selectedClues=[],evidenceResolve=null;
+
+function wait(s){return anim(s,()=>{})}
+function anim(d,fn){return new Promise(r=>A.push({t:0,d,fn,r}))}
+const fade=(v,ms=650)=>{$("fade").style.opacity=v;return new Promise(r=>setTimeout(r,ms))};
+const nxt=()=>new Promise(r=>nx=r);
+const ovs=["title","mapv","pause","set","help","cc","invp","rec","nm","evidence","boxModal"];
+function requestLock(){
+  try{
+    if(G.mode==="play"&&!G.paused&&!G.busy&&!cine&&!activeBox&&R&&R.domElement&&document.pointerLockElement!==R.domElement){
+      const p=R.domElement.requestPointerLock&&R.domElement.requestPointerLock();
+      if(p&&p.catch)p.catch(()=>{});
+    }
+  }catch(e){}
+}
+function unlockPointer(){
+  try{if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock()}catch(e){}
+}
+function syncLockUI(){
+  const locked=document.pointerLockElement===R.domElement;
+  const playing=G.mode==="play"&&!G.paused&&!G.busy&&!cine&&!activeBox;
+  $("crosshair").style.display=(locked&&playing)?"block":"none";
+  $("lockHint").style.display=(!locked&&playing)?"block":"none";
+}
+function only(id){
+  if(id)unlockPointer();
+  ovs.forEach(o=>$(o).classList.toggle("on",o===id));
+  syncLockUI();
+}
+function toast(t,ms=3400){const e=$("tt");e.textContent=t;e.style.opacity=1;clearTimeout(tt2);tt2=setTimeout(()=>e.style.opacity=0,ms)}
+function bark(spKey,t){
+  if(!S.subs)return;
+  const sp=SPEAKERS[spKey]||{name:spKey,color:"#43e3ff"};
+  const label=spKey==="PLAYER"?(S.name||"Yolcu").toUpperCase():sp.name.split("·")[0].trim();
+  $("sb").innerHTML=`<b style="color:${sp.color}">${label}:</b> ${t}`;
+  $("sb").style.opacity=1;tone(520,.06,"sine",.05);
+  clearTimeout(bt);bt=setTimeout(()=>$("sb").style.opacity=0,4800);
+}
+async function banner(a,b){$("b1").textContent=a;$("b2").textContent=b;$("bn").style.opacity=1;await wait(2.4);$("bn").style.opacity=0}
+const obj=t=>{$("ot").textContent=t;tone(820,.08,"sine",.07)};
+
+/* ==================== HIGH-RES HUMAN FACE TEXTURE & PORTRAIT ==================== */
+function paintFaceCanvas(opts,blink=false,mouthOpen=false){
+  const c=document.createElement("canvas");c.width=256;c.height=256;
+  const g=c.getContext("2d");
+  // Skin gradient base (natural shading around cheeks & jaw)
+  const sk=opts.skin||"#d6a485";
+  g.fillStyle=sk;g.fillRect(0,0,256,256);
+  const rad=g.createRadialGradient(128,118,22,128,132,126);
+  rad.addColorStop(0,"rgba(255,240,228,.16)");
+  rad.addColorStop(.65,"rgba(0,0,0,0)");
+  rad.addColorStop(1,"rgba(55,28,18,.28)");
+  g.fillStyle=rad;g.fillRect(0,0,256,256);
+
+  // Subtle cheek warmth
+  g.fillStyle=opts.female?"rgba(215,105,95,.14)":"rgba(195,95,80,.08)";
+  g.beginPath();g.ellipse(84,148,22,13,0,0,7);g.ellipse(172,148,22,13,0,0,7);g.fill();
+
+  // Clean high hairline (leaves forehead & eyes completely open)
+  g.fillStyle=opts.hair||"#251914";
+  g.beginPath();g.ellipse(128,20,108,24,0,0,7);g.fill();
+  // Subtle outer temples/sideburns far from the eyes
+  g.fillRect(0,38,14,56);g.fillRect(242,38,14,56);
+
+  // Beard / stubble for male crew
+  if(opts.beard){
+    g.fillStyle="rgba(35,24,18,.34)";
+    g.beginPath();g.arc(128,176,66,0.15*Math.PI,0.85*Math.PI);g.fill();
+    g.fillStyle="rgba(30,20,15,.42)";
+    g.fillRect(102,174,52,11); // mustache
+  }
+
+  // Eyebrows
+  g.strokeStyle=opts.hair||"#221814";g.lineWidth=opts.female?5:7;g.lineCap="round";
+  g.beginPath();g.moveTo(76,101);g.quadraticCurveTo(95,93,112,99);g.stroke();
+  g.beginPath();g.moveTo(144,99);g.quadraticCurveTo(161,93,180,101);g.stroke();
+
+  // Eyes
+  const drawEye=(cx)=>{
+    if(blink){
+      g.strokeStyle="#2c1d18";g.lineWidth=3.5;
+      g.beginPath();g.moveTo(cx-15,120);g.quadraticCurveTo(cx,125,cx+15,120);g.stroke();
+    }else{
+      // Sclera
+      g.fillStyle="#f4f1ee";
+      g.beginPath();g.ellipse(cx,119,15,9,0,0,7);g.fill();
+      // Iris
+      g.fillStyle=opts.eyes||"#3b4a54";
+      g.beginPath();g.arc(cx,119,6.5,0,7);g.fill();
+      // Pupil
+      g.fillStyle="#0e1216";
+      g.beginPath();g.arc(cx,119,3.2,0,7);g.fill();
+      // Specular catchlight
+      g.fillStyle="#ffffff";
+      g.beginPath();g.arc(cx-2.2,116.8,1.7,0,7);g.fill();
+      // Upper lash / lid crease
+      g.strokeStyle="#241814";g.lineWidth=opts.female?3.4:2.6;
+      g.beginPath();g.moveTo(cx-16,118);g.quadraticCurveTo(cx,108,cx+16,118);g.stroke();
+      g.strokeStyle="rgba(85,48,36,.38)";g.lineWidth=1.5;
+      g.beginPath();g.moveTo(cx-14,111);g.quadraticCurveTo(cx,103,cx+14,111);g.stroke();
+    }
+  };
+  drawEye(95);drawEye(161);
+
+  // Glasses (Dr. Selin)
+  if(opts.glasses){
+    g.strokeStyle="#20303d";g.lineWidth=3.2;
+    g.strokeRect(72,107,46,24);g.strokeRect(138,107,46,24);
+    g.beginPath();g.moveTo(118,118);g.lineTo(138,118);g.stroke();
+  }
+
+  // Nose bridge & nostrils shading
+  g.strokeStyle="rgba(92,52,38,.36)";g.lineWidth=2.5;
+  g.beginPath();g.moveTo(128,116);g.lineTo(124,148);g.quadraticCurveTo(128,154,134,148);g.stroke();
+  g.fillStyle="rgba(75,38,28,.32)";
+  g.beginPath();g.ellipse(121,150,3.2,1.8,0,0,7);g.ellipse(135,150,3.2,1.8,0,0,7);g.fill();
+
+  // Lips / Mouth
+  if(mouthOpen){
+    g.fillStyle="#522624";
+    g.beginPath();g.ellipse(128,182,16,7,0,0,7);g.fill();
+    g.fillStyle="#e8e2dc";g.fillRect(118,177,20,3);
+  }else{
+    g.fillStyle=opts.female?"#b35c56":"#9c5b4f";
+    g.beginPath();g.moveTo(110,181);g.quadraticCurveTo(128,175,146,181);g.quadraticCurveTo(128,190,110,181);g.fill();
+    g.strokeStyle="rgba(68,30,24,.55)";g.lineWidth=1.8;
+    g.beginPath();g.moveTo(111,181);g.quadraticCurveTo(128,183,145,181);g.stroke();
+  }
+  return c;
+}
+
+function renderPortrait(spKey){
+  const box=$("dPort");box.innerHTML="";
+  const sp=SPEAKERS[spKey]||{name:spKey,color:"#43e3ff",ai:true};
+  const c=document.createElement("canvas");c.width=128;c.height=128;
+  const g=c.getContext("2d");
+  g.fillStyle="#081724";g.fillRect(0,0,128,128);
+  if(sp.ai){
+    g.strokeStyle=sp.color;g.lineWidth=3;
+    g.beginPath();g.arc(64,64,34,0,7);g.stroke();
+    g.beginPath();g.arc(64,64,18,0,7);g.stroke();
+    g.fillStyle=sp.color;g.beginPath();g.arc(64,64,6,0,7);g.fill();
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;g.beginPath();g.moveTo(64+Math.cos(a)*22,64+Math.sin(a)*22);g.lineTo(64+Math.cos(a)*44,64+Math.sin(a)*44);g.stroke()}
+  }else{
+    // Shoulders
+    g.fillStyle=sp.suit||"#2a4559";
+    g.beginPath();g.ellipse(64,132,52,36,0,0,7);g.fill();
+    // Neck
+    g.fillStyle=sp.skin||"#d6a485";g.fillRect(54,84,20,24);
+    // Hair back
+    if(sp.female){
+      g.fillStyle=sp.hair||"#251914";
+      g.beginPath();g.ellipse(64,62,36,42,0,0,7);g.fill();
+    }
+    // Head clipped with painted face
+    g.save();
+    g.beginPath();g.ellipse(64,56,28,34,0,0,7);g.clip();
+    const fc=paintFaceCanvas(sp,false,false);
+    g.drawImage(fc,28,16,72,78);
+    g.restore();
+    if(sp.hat){
+      g.fillStyle=sp.hat;g.beginPath();g.arc(64,42,30,Math.PI,0);g.fill();g.fillRect(30,40,68,6);
+    }
+    if(sp.cap){
+      g.fillStyle="#1f313b";g.beginPath();g.arc(64,40,29,Math.PI,0);g.fill();g.fillRect(34,39,62,6);
+    }
+  }
+  box.style.borderColor=sp.color;
+  box.appendChild(c);
+}
+
+/* ==================== DIALOGUE & EVIDENCE UI ==================== */
+async function say(lines){
+  G.busy++;unlockPointer();syncLockUI();
+  const b=$("dlg");b.classList.add("on");$("dc").innerHTML="";$("dh").style.display="";
+  for(const [spKey,text] of lines){
+    const sp=SPEAKERS[spKey]||{name:spKey,color:"#fff"};
+    G.activeSpeaker=spKey;
+    renderPortrait(spKey);
+    $("dn").textContent=spKey==="PLAYER"?(S.name||"Yolcu").toUpperCase()+" · YOLCU":sp.name;
+    $("dn").style.color=sp.color;
+    $("dt").textContent=text.replace(/\{AD\}/g,S.name||"Yolcu");
+    tone(spKey==="WARDEN"?95:spKey==="MARA"?440:340,.05,"sine",.05);
+    await nxt();
+  }
+  G.activeSpeaker=null;
+  b.classList.remove("on");
+  G.busy=Math.max(0,G.busy-1);
+}
+
+function pick(options){
+  G.busy++;unlockPointer();syncLockUI();
+  $("dlg").classList.add("on");
+  renderPortrait("PLAYER");
+  $("dn").textContent=(S.name||"Yolcu").toUpperCase()+" — KARAR";
+  $("dn").style.color=SPEAKERS.PLAYER.color;
+  $("dt").textContent="";$("dh").style.display="none";
+  const c=$("dc");c.innerHTML="";
+  return new Promise(r=>{
+    pk=i=>{pk=null;$("dlg").classList.remove("on");c.innerHTML="";G.busy=Math.max(0,G.busy-1);r(i)};
+    options.forEach((t,i)=>{
+      const btn=document.createElement("button");btn.className="btn";
+      btn.textContent=(i+1)+". "+t;btn.onclick=()=>pk&&pk(i);c.appendChild(btn);
+    });
+  });
+}
+
+async function rec(lines){
+  G.busy++;$("rt").innerHTML=lines.join("<br>");$("rec").classList.add("on");
+  tone(310,.22,"triangle",.09);await nxt();
+  $("rec").classList.remove("on");G.busy=Math.max(0,G.busy-1);
+}
+
+function collectClue(id){
+  if(foundClues.includes(id))return;
+  foundClues.push(id);
+  $("evCnt").textContent=foundClues.length;
+  tone(780,.16,"sine",.14);
+  toast("YENİ KANIT: "+CLUES[id].title+" (Delil Panosu: J)",4000);
+}
+
+function renderEvidenceUI(){
+  $("evTotal").textContent=foundClues.length;
+  $("evMatchCnt").textContent=solvedMatches.length;
+  const list=$("evidenceList");
+  if(!foundClues.length){
+    list.innerHTML='<p style="color:var(--mut)">Henüz kanıt yok. Terminalleri, ses kayıtlarını ve tanıkları incele.</p>';
+  }else{
+    list.innerHTML=foundClues.map((id,i)=>{
+      const c=CLUES[id],sel=selectedClues.includes(id)?" sel":"";
+      return `<div class="evCard${sel}" data-id="${id}"><b>${String(i+1).padStart(2,"0")} · ${c.title}</b><div class="evLoc">${c.where}</div><div style="font-size:13px;color:#cde4ec">${c.text}</div></div>`;
+    }).join("");
+    list.querySelectorAll(".evCard").forEach(el=>{
+      el.onclick=()=>selectClue(el.dataset.id);
+    });
+  }
+  const mb=$("evidenceMatches");
+  mb.innerHTML=solvedMatches.length
+    ? solvedMatches.map(cid=>{
+        const m=CONTRADICTIONS.find(x=>x.id===cid);
+        return `<div class="evSolved"><b>✓ ${m.title}</b><div style="font-size:12.5px;color:#d6f5e4;margin-top:3px">${m.desc}</div></div>`;
+      }).join("")
+    : '<p style="color:var(--mut);font-size:13px">Henüz çelişki eşleştirilmedi. Soldan iki kart seç.</p>';
+
+  $("evidenceTheory").textContent=
+    solvedMatches.length>=3?"SONUÇ: M/S KESTREL-9'daki kilitlenme kaza değil. 7714 nolu yönetici kartıyla sistem kapatılmış ve yolcular Alt Güverte-3'e taşınmış."
+    :solvedMatches.length>=1?"İLK TESPİT: Veriler birbiriyle çelişiyor. Gemi içinde biri tahliye sürecini bilerek sabote etmiş."
+    :"İPUCU: İki kanıt arasında zaman veya ifade çelişkisi yakaladığında soldan ikisine tıkla.";
+}
+
+function selectClue(id){
+  const fb=$("evidenceFeedback");
+  if(selectedClues.includes(id)){
+    selectedClues=selectedClues.filter(x=>x!==id);
+    fb.textContent="";renderEvidenceUI();return;
+  }
+  selectedClues.push(id);
+  if(selectedClues.length===2){
+    const [x,y]=selectedClues;
+    const hit=CONTRADICTIONS.find(m=>(m.a===x&&m.b===y)||(m.a===y&&m.b===x));
+    if(hit){
+      if(solvedMatches.includes(hit.id)){
+        fb.textContent="Bu çelişkiyi zaten çözdün.";
+      }else{
+        solvedMatches.push(hit.id);
+        tone(660,.12,"sine",.15,0);tone(880,.2,"sine",.16,.1);
+        fb.style.color="var(--g)";
+        fb.textContent="ÇELİŞKİ YAKALANDI: "+hit.title;
+      }
+    }else{
+      tone(160,.16,"sawtooth",.09);
+      fb.style.color="var(--a)";
+      fb.textContent="Bu iki kanıt doğrudan çelişmiyor — başka bir çift dene.";
+    }
+    selectedClues=[];
+  }else{
+    fb.style.color="var(--c)";
+    fb.textContent="1. kanıt seçildi ("+CLUES[id].title+"). Şimdi çelişen 2. kanıtı seç.";
+  }
+  renderEvidenceUI();
+}
+
+function openEvidence(){
+  selectedClues=[];$("evidenceFeedback").textContent="";
+  renderEvidenceUI();
+  G.paused=true;only("evidence");
+  return new Promise(r=>{evidenceResolve=r});
+}
+$("evidenceClose").onclick=()=>{G.paused=false;only(null);requestLock();if(evidenceResolve){const r=evidenceResolve;evidenceResolve=null;r()}};
+
+/* ==================== THREE.JS ENGINE & PBR TEXTURES ==================== */
+const R=new THREE.WebGLRenderer({antialias:true});
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
+R.outputEncoding=THREE.sRGBEncoding;
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+document.body.prepend(R.domElement);
+
+const sc=new THREE.Scene();
+sc.background=new THREE.Color(0x03090f);
+sc.fog=new THREE.FogExp2(0x050f18,.03);
+const cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,200);
+sc.add(new THREE.HemisphereLight(0x6b8aa0,0x101922,.56));
+const keyLight=new THREE.DirectionalLight(0xa6c8de,.85);
+keyLight.position.set(-10,20,8);keyLight.castShadow=true;
+keyLight.shadow.mapSize.set(2048,2048);
+keyLight.shadow.camera.left=-36;keyLight.shadow.camera.right=52;keyLight.shadow.camera.top=26;keyLight.shadow.camera.bottom=-26;
+sc.add(keyLight);
+
+addEventListener("resize",()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+
+function makeTex(w,h,fn,rep=true){
+  const c=document.createElement("canvas");c.width=w;c.height=h;
+  fn(c.getContext("2d"),w,h);
+  const t=new THREE.CanvasTexture(c);
+  t.encoding=THREE.sRGBEncoding;
+  if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}
+  return t;
+}
+
+const wallTex=makeTex(256,256,(g,w,h)=>{
+  g.fillStyle="#283540";g.fillRect(0,0,w,h);
+  // Subtle panel gradient
+  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,"rgba(255,255,255,.04)");gr.addColorStop(1,"rgba(0,0,0,.18)");
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.strokeStyle="#121a22";g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);
+  g.strokeStyle="#394957";g.lineWidth=2;g.strokeRect(8,8,w-16,h-16);
+  // Horizontal rib
+  g.fillStyle="#1d2832";g.fillRect(6,h*.5-4,w-12,8);
+  // Bolts
+  g.fillStyle="#566877";
+  [[18,18],[w-18,18],[18,h-18],[w-18,h-18],[w/2,18],[w/2,h-18]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,4,0,7);g.fill()});
+  // Rust / grime specks
+  for(let i=0;i<36;i++){g.fillStyle=i%3?"rgba(15,20,25,.14)":"rgba(110,64,36,.09)";g.fillRect(Math.random()*w,Math.random()*h,14+Math.random()*28,3)}
+});
+
+const floorTex=makeTex(256,256,(g,w,h)=>{
+  g.fillStyle="#1c252d";g.fillRect(0,0,w,h);
+  g.strokeStyle="#0f151b";g.lineWidth=4;
+  for(let i=0;i<=w;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.moveTo(0,i);g.lineTo(w,i);g.stroke()}
+  // Anti-slip diamond tread
+  g.fillStyle="#2c3a46";
+  for(let y=12;y<h;y+=24)for(let x=12;x<w;x+=24){
+    g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillRect(-5,-1.5,10,3);g.restore();
+  }
+});
+
+function makeLockerDoorTex(baseHex,stripeHex,code){
+  return makeTex(256,512,(g,w,h)=>{
+    g.fillStyle=baseHex;g.fillRect(0,0,w,h);
+    // Matte vertical sheen & grime
+    const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,"rgba(0,0,0,.22)");gr.addColorStop(.5,"rgba(255,255,255,.06)");gr.addColorStop(1,"rgba(0,0,0,.26)");
+    g.fillStyle=gr;g.fillRect(0,0,w,h);
+    // Recessed border frame
+    g.strokeStyle="rgba(8,14,18,.75)";g.lineWidth=12;g.strokeRect(6,6,w-12,h-12);
+    g.strokeStyle="rgba(255,255,255,.1)";g.lineWidth=2;g.strokeRect(16,16,w-32,h-32);
+    // Upper & lower louver vents
+    g.fillStyle="#0b1116";
+    for(let i=0;i<5;i++){g.fillRect(40,48+i*16,w-80,7);g.fillRect(40,h-125+i*16,w-80,7)}
+    // Colored band & stencil label
+    g.fillStyle=stripeHex;g.fillRect(18,165,w-36,42);
+    g.fillStyle="#0b1218";g.font="bold 26px Consolas,monospace";g.textAlign="center";g.fillText(code,w/2,195);
+    // Recessed handle plate on right
+    g.fillStyle="#141d24";g.fillRect(w-56,245,32,68);
+    g.fillStyle="#7b8e9c";g.fillRect(w-46,260,12,38);
+    // Scratches
+    g.strokeStyle="rgba(200,220,230,.12)";g.lineWidth=1.5;
+    for(let i=0;i<14;i++){g.beginPath();const x=25+Math.random()*190,y=30+Math.random()*430;g.moveTo(x,y);g.lineTo(x+14,y+6);g.stroke()}
+  },false);
+}
+
+function makeCrateTex(baseHex,code){
+  return makeTex(256,256,(g,w,h)=>{
+    g.fillStyle=baseHex;g.fillRect(0,0,w,h);
+    g.strokeStyle="#12181e";g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);
+    // Cross braces
+    g.strokeStyle="rgba(0,0,0,.35)";g.lineWidth=10;
+    g.beginPath();g.moveTo(20,20);g.lineTo(w-20,h-20);g.moveTo(w-20,20);g.lineTo(20,h-20);g.stroke();
+    // Stencil box
+    g.fillStyle="rgba(10,16,22,.6)";g.fillRect(36,96,w-72,62);
+    g.fillStyle="#d9b15f";g.font="bold 26px Consolas,monospace";g.textAlign="center";g.fillText(code,w/2,136);
+    // Corner bolts
+    g.fillStyle="#6c7d8a";[[22,22],[w-22,22],[22,h-22],[w-22,h-22]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,5,0,7);g.fill()});
+  },false);
+}
+
+const MAT={
+  wall:new THREE.MeshStandardMaterial({color:0x9eb0be,map:wallTex,roughness:.68,metalness:.45}),
+  floor:new THREE.MeshStandardMaterial({color:0x8a9aa6,map:floorTex,roughness:.58,metalness:.52}),
+  dark:new THREE.MeshStandardMaterial({color:0x1a232b,roughness:.72,metalness:.4}),
+  steel:new THREE.MeshStandardMaterial({color:0x6d7c87,roughness:.45,metalness:.72}),
+  amberMetal:new THREE.MeshStandardMaterial({color:0xb57a22,roughness:.5,metalness:.5}),
+  cyan:new THREE.MeshBasicMaterial({color:0x43e3ff}),
+  amber:new THREE.MeshBasicMaterial({color:0xffb347}),
+  red:new THREE.MeshBasicMaterial({color:0xff4757}),
+  green:new THREE.MeshBasicMaterial({color:0x3ee089})
+};
+
+let W=null,COL=[],IA=[],CTX=[],LT=[],BOB=[],NPCS=[],CONTAINERS=[],ceil=99,SL=null,DRIP=null;
+function resetWorld(){
+  if(W)sc.remove(W);
+  W=new THREE.Group();sc.add(W);
+  COL=[];IA=[];CTX=[];LT=[];BOB=[];NPCS=[];CONTAINERS=[];SL=null;DRIP=null;
+  cctvActive=false;tvScreenMesh=null;tvOverlayMesh=null;
+}
+
+function B(x0,x1,y0,y1,z0,z1,k="wall",solid=true){
+  const w=x1-x0,h=y1-y0,d=z1-z0;
+  let m=MAT[k];
+  if(m.map){
+    m=m.clone();m.map=m.map.clone();m.map.needsUpdate=true;
+    m.map.repeat.set(Math.max(1,Math.max(w,d)/2.4),Math.max(1,Math.max(h,Math.min(w,d))/2.4));
+  }
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  mesh.position.set(x0+w/2,y0+h/2,z0+d/2);
+  mesh.castShadow=mesh.receiveShadow=true;
+  W.add(mesh);
+  let c=null;
+  if(solid){c={x0,x1,z0,z1,on:true};COL.push(c)}
+  mesh.userData.c=c;
+  return mesh;
+}
+function L(c,i,x,y,z,d=14,m=0){const l=new THREE.PointLight(c,i,d,2);l.position.set(x,y,z);W.add(l);LT.push({l,b:i,m,p:Math.random()*9});return l}
+function lamp(x,y,z,k){const s=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),MAT[k]);s.position.set(x,y,z);W.add(s);return s}
+function cyl(r,h,x,y,z,k="steel",rz=0,rx=0){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),MAT[k]);c.position.set(x,y,z);c.rotation.z=rz;c.rotation.x=rx;c.castShadow=true;W.add(c);return c}
+
+function inCol(x,z,m){return COL.some(c=>c.on&&x>c.x0-m&&x<c.x1+m&&z>c.z0-m&&z<c.z1+m)}
+function collide(p,r){
+  for(let iter=0;iter<2;iter++){
+    for(const c of COL){
+      if(!c.on)continue;
+      const cx=cl(p.x,c.x0,c.x1),cz=cl(p.z,c.z0,c.z1),dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);
+      if(d<r){
+        if(d<1e-4){
+          // Push out along shortest axis
+          const dl=Math.abs(p.x-c.x0),dr=Math.abs(c.x1-p.x),dt=Math.abs(p.z-c.z0),db=Math.abs(c.z1-p.z);
+          const mn=Math.min(dl,dr,dt,db);
+          if(mn===dl)p.x=c.x0-r;else if(mn===dr)p.x=c.x1+r;else if(mn===dt)p.z=c.z0-r;else p.z=c.z1+r;
+        }else{
+          p.x+=dx/d*(r-d);p.z+=dz/d*(r-d);
+        }
+      }
+    }
+  }
+}
+
+function resolveHumanCollisions(){
+  const actors=[{pos:P,r:.42,w:1.0}];
+  if(MA.visible)actors.push({pos:MA.position,r:.40,w:.42});
+  for(const npc of NPCS){
+    if(!npc.visible)continue;
+    const st=npc.userData.ai?npc.userData.ai.state:"idle";
+    actors.push({pos:npc.position,r:.40,w:(st==="work"||st==="guard")?.75:.50});
+  }
+  for(let iter=0;iter<3;iter++){
+    for(let i=0;i<actors.length;i++){
+      for(let j=i+1;j<actors.length;j++){
+        const a=actors[i],b=actors[j];
+        let dx=a.pos.x-b.pos.x,dz=a.pos.z-b.pos.z;
+        let dist=Math.hypot(dx,dz);
+        const minD=a.r+b.r; // ~0.82m solid shoulder clearance
+        if(dist<minD){
+          if(dist<1e-4){dx=1;dz=0;dist=1}
+          const ov=minD-dist,nx=dx/dist,nz=dz/dist;
+          const tw=a.w+b.w;
+          const pa=ov*(b.w/tw),pb=ov*(a.w/tw);
+          a.pos.x+=nx*pa;a.pos.z+=nz*pa;
+          b.pos.x-=nx*pb;b.pos.z-=nz*pb;
+          collide(a.pos,a.r);
+          collide(b.pos,b.r);
+        }
+      }
+    }
+  }
+}
+
+/* ==================== HUMAN CHARACTER BUILDER (NATURAL FACES + JOINTED LIMBS + GLTF FALLBACK) ==================== */
+const gltfLoader=(typeof THREE.GLTFLoader==="function")?new THREE.GLTFLoader():null;
+const MIXERS=[];
+
+function trySwapGLB(group,glbName){
+  if(!gltfLoader)return;
+  const url="assets/models/"+glbName+".glb";
+  fetch(url,{method:"HEAD"}).then(r=>{
+    if(!r.ok)return;
+    gltfLoader.load(url,gltf=>{
+      const model=gltf.scene;
+      // Auto-scale model to ~1.84m tall
+      const box=new THREE.Box3().setFromObject(model);
+      const h=box.max.y-box.min.y;
+      if(h>0.01){const s=1.84/h;model.scale.setScalar(s);model.position.y=-box.min.y*s}
+      model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+      // Hide procedural body meshes (keep nameTag/meta)
+      if(group.userData.procRoot)group.userData.procRoot.visible=false;
+      group.add(model);
+      if(gltf.animations&&gltf.animations.length){
+        const mx=new THREE.AnimationMixer(model);
+        const idleClip=gltf.animations.find(a=>/idle/i.test(a.name))||gltf.animations[0];
+        const walkClip=gltf.animations.find(a=>/walk|run/i.test(a.name))||idleClip;
+        const idleAct=mx.clipAction(idleClip),walkAct=mx.clipAction(walkClip);
+        idleAct.play();
+        group.userData.gltfAnim={mx,idleAct,walkAct,walking:false};
+        MIXERS.push(mx);
+      }
+    },undefined,()=>{});
+  }).catch(()=>{});
+}
+
+function buildHuman(cfg){
+  const root=new THREE.Group();
+  const proc=new THREE.Group();
+  root.add(proc);
+
+  const mkM=(c,r=.76,m=.1,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e});
+  const suitM=mkM(cfg.suit,.72,.12),
+        pantsM=mkM(cfg.pants||0x1e2730,.82,.08),
+        skinM=mkM(cfg.skin,.62,.04),
+        bootM=mkM(0x14191f,.65,.22),
+        gloveM=mkM(cfg.isPassenger?cfg.skin:0x1b232b,.68,.12),
+        hairM=mkM(cfg.hair,.88,.04),
+        trimM=mkM(cfg.trim||0x43e3ff,.4,.25,cfg.trim||0x102832),
+        metalM=mkM(0x3a4a56,.42,.72);
+
+  // Upper body container (for breathing & slight leaning)
+  const upper=new THREE.Group();upper.position.y=0.98;proc.add(upper);
+
+  // Pelvis / Waist
+  const hips=new THREE.Mesh(new THREE.CylinderGeometry(.21,.22,.22,14),pantsM);
+  hips.scale.set(1.06,1,.72);hips.position.y=.05;upper.add(hips);
+  const belt=new THREE.Mesh(new THREE.BoxGeometry(.44,.07,.3),bootM);
+  belt.position.y=.12;upper.add(belt);
+
+  // Tapered Torso (natural chest & waist proportions)
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.25,.205,.54,16),suitM);
+  torso.scale.set(1.08,1,.66);torso.position.y=.42;upper.add(torso);
+  const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.26,16,12),suitM);
+  shoulders.scale.set(1.22,.46,.66);shoulders.position.y=.66;upper.add(shoulders);
+
+  // Jacket collar & zipper/ID detail
+  const collar=new THREE.Mesh(new THREE.CylinderGeometry(.125,.14,.09,14),suitM);
+  collar.position.set(0,.73,0);upper.add(collar);
+  if(!cfg.isPassenger){
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(.38,.04,.02),trimM);
+    stripe.position.set(0,.52,.175);upper.add(stripe);
+    const badge=new THREE.Mesh(new THREE.BoxGeometry(.09,.12,.02),new THREE.MeshStandardMaterial({color:0xdce8f0,roughness:.4}));
+    badge.position.set(.13,.56,.18);upper.add(badge);
+  }else{
+    // Clean civilian jacket (no protruding chest rods; subtle flat collar lapel)
+    const lapelL=new THREE.Mesh(new THREE.BoxGeometry(.065,.18,.012),bootM);
+    lapelL.position.set(-.055,.62,.152);lapelL.rotation.z=.22;upper.add(lapelL);
+    const lapelR=new THREE.Mesh(new THREE.BoxGeometry(.065,.18,.012),bootM);
+    lapelR.position.set(.055,.62,.152);lapelR.rotation.z=-.22;upper.add(lapelR);
+  }
+
+  // Head pivot (can turn & nod independently!)
+  const headGrp=new THREE.Group();headGrp.position.set(0,.75,0);upper.add(headGrp);
+
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.068,.082,.14,12),skinM);
+  neck.position.y=.05;headGrp.add(neck);
+
+  // Face textures (open, blink, talk)
+  const spCfg=SPEAKERS[cfg.spKey]||{skin:cfg.skin,hair:cfg.hair,female:cfg.female,beard:cfg.beard,glasses:cfg.glasses};
+  const texOpen=new THREE.CanvasTexture(paintFaceCanvas(spCfg,false,false));texOpen.encoding=THREE.sRGBEncoding;
+  const texBlink=new THREE.CanvasTexture(paintFaceCanvas(spCfg,true,false));texBlink.encoding=THREE.sRGBEncoding;
+  const texTalk=new THREE.CanvasTexture(paintFaceCanvas(spCfg,false,true));texTalk.encoding=THREE.sRGBEncoding;
+
+  // Sculpted Head: Front mapped cleanly by rotating sphere -90° Y so UV center faces +Z
+  const faceMat=new THREE.MeshStandardMaterial({map:texOpen,roughness:.58,metalness:.03});
+  const headGeo=new THREE.SphereGeometry(.165,24,18);
+  // Subtle jaw taper for natural human face shape
+  const posAttr=headGeo.attributes.position;
+  for(let i=0;i<posAttr.count;i++){
+    const vx=posAttr.getX(i),vy=posAttr.getY(i),vz=posAttr.getZ(i);
+    let sx=0.88,sy=1.14,sz=0.96;
+    if(vy<0){const k=Math.min(1,-vy/.165);sx-=k*.18;sz-=k*.08}
+    posAttr.setXYZ(i,vx*sx,vy*sy,vz*sz);
+  }
+  headGeo.computeVertexNormals();
+  const headMesh=new THREE.Mesh(headGeo,faceMat);
+  headMesh.position.y=.22;
+  headMesh.rotation.y=-Math.PI/2; // Align center of canvas texture straight to +Z front!
+  headGrp.add(headMesh);
+
+  // Subtle 3D nose & ears for silhouette realism
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(.022,.055,8),skinM);
+  nose.rotation.x=Math.PI/2;nose.position.set(0,.205,.152);headGrp.add(nose);
+  for(const sx of [-.142,.142]){
+    const ear=new THREE.Mesh(new THREE.SphereGeometry(.028,10,8),skinM);
+    ear.scale.set(.5,1.25,.85);ear.position.set(sx,.215,0);headGrp.add(ear);
+  }
+
+  // Sculpted Hair: clean swept-back top crown + back-of-head wrap (never covers forehead/eyes)
+  const hairTop=new THREE.Mesh(new THREE.SphereGeometry(.168,18,12,0,Math.PI*2,0,Math.PI*.40),hairM);
+  hairTop.scale.set(.90,1.03,.97);hairTop.position.set(0,.242,-.024);hairTop.rotation.x=-.34;headGrp.add(hairTop);
+  const hairBack=new THREE.Mesh(new THREE.SphereGeometry(.169,16,12,Math.PI*1.06,Math.PI*.88,Math.PI*.22,Math.PI*.52),hairM);
+  hairBack.scale.set(.90,1.06,.98);hairBack.position.set(0,.228,-.008);headGrp.add(hairBack);
+  if(cfg.female){
+    // Side locks behind ears + ponytail
+    for(const sx of [-.132,.132]){
+      const lock=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.22,8),hairM);
+      lock.position.set(sx,.155,-.062);headGrp.add(lock);
+    }
+    const pony=new THREE.Mesh(new THREE.CylinderGeometry(.04,.062,.28,10),hairM);
+    pony.position.set(0,.14,-.182);pony.rotation.x=.42;headGrp.add(pony);
+  }
+  if(cfg.hatColor){
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(.19,18,10,0,Math.PI*2,0,Math.PI*.52),mkM(cfg.hatColor,.38,.18));
+    dome.position.set(0,.275,0);headGrp.add(dome);
+    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.018,18),mkM(cfg.hatColor,.38,.18));
+    brim.position.set(0,.275,.03);headGrp.add(brim);
+  }
+  if(cfg.cap){
+    const capDome=new THREE.Mesh(new THREE.SphereGeometry(.18,16,10,0,Math.PI*2,0,Math.PI*.48),mkM(0x1f313b,.7,.15));
+    capDome.position.set(0,.275,0);headGrp.add(capDome);
+    const visor=new THREE.Mesh(new THREE.BoxGeometry(.22,.018,.14),mkM(0x152229,.7,.15));
+    visor.position.set(0,.275,.15);headGrp.add(visor);
+  }
+  if(cfg.headset){
+    const band=new THREE.Mesh(new THREE.TorusGeometry(.168,.012,8,20,Math.PI),metalM);
+    band.position.set(0,.24,0);headGrp.add(band);
+    const mic=new THREE.Mesh(new THREE.BoxGeometry(.015,.015,.12),metalM);
+    mic.position.set(.14,.16,.08);headGrp.add(mic);
+  }
+
+  // PROPERLY JOINTED LEGS (boots & kneepads are CHILDREN of leg group!)
+  function makeLeg(sideX){
+    const lg=new THREE.Group();lg.position.set(sideX,.96,0);proc.add(lg);
+    const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.095,.078,.44,12),pantsM);
+    thigh.position.y=-.22;lg.add(thigh);
+    const knee=new THREE.Mesh(new THREE.SphereGeometry(.076,10,8),cfg.isPassenger?pantsM:metalM);
+    knee.position.set(0,-.44,.01);lg.add(knee);
+    const shin=new THREE.Mesh(new THREE.CylinderGeometry(.075,.062,.42,12),pantsM);
+    shin.position.y=-.66;lg.add(shin);
+    const boot=new THREE.Mesh(new THREE.BoxGeometry(.13,.11,.27),bootM);
+    boot.position.set(0,-.905,.045);lg.add(boot);
+    return lg;
+  }
+
+  // PROPERLY JOINTED ARMS (gloves/hands are CHILDREN of arm group!)
+  function makeArm(sideX){
+    const ag=new THREE.Group();ag.position.set(sideX,.62,0);upper.add(ag);
+    const deltoid=new THREE.Mesh(new THREE.SphereGeometry(.078,10,8),suitM);
+    ag.add(deltoid);
+    const uArm=new THREE.Mesh(new THREE.CylinderGeometry(.066,.056,.31,10),suitM);
+    uArm.position.y=-.16;ag.add(uArm);
+    const elbow=new THREE.Group();elbow.position.y=-.31;ag.add(elbow);
+    const fArm=new THREE.Mesh(new THREE.CylinderGeometry(.054,.046,.28,10),suitM);
+    fArm.position.y=-.14;elbow.add(fArm);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.048,10,8),gloveM);
+    hand.scale.set(.9,1.15,.85);hand.position.y=-.30;elbow.add(hand);
+    ag.userData.elbow=elbow;
+    return ag;
+  }
+
+  const ll=makeLeg(-.125),lr=makeLeg(.125),al=makeArm(-.31),ar=makeArm(.31);
+
+  proc.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
+
+  root.userData={
+    procRoot:proc,upper,headGrp,faceMat,texOpen,texBlink,texTalk,
+    ll,lr,al,ar,
+    spKey:cfg.spKey,
+    blinkTimer:2+Math.random()*3.5,
+    talkTimer:0,
+    walkCycle:0
+  };
+
+  if(cfg.glbName)trySwapGLB(root,cfg.glbName);
+  return root;
+}
+
+function animateHuman(g,speedRatio,dt,t,opts={}){
+  const u=g.userData;if(!u)return;
+  // GLB animation swap if user uploaded a custom model
+  if(u.gltfAnim){
+    const ga=u.gltfAnim;
+    const isW=speedRatio>0.08;
+    if(isW!==ga.walking){
+      ga.walking=isW;
+      if(isW){ga.idleAct.fadeOut(.2);ga.walkAct.reset().fadeIn(.2).play()}
+      else{ga.walkAct.fadeOut(.2);ga.idleAct.reset().fadeIn(.2).play()}
+    }
+    return;
+  }
+
+  // Blinking & talking facial textures
+  const isTalking=!!opts.talking;
+  u.blinkTimer-=dt;
+  if(u.blinkTimer<=0){u.blinkTimer=2.8+Math.random()*3.2}
+  const blinking=u.blinkTimer<0.13;
+  if(isTalking){
+    u.talkTimer+=dt*9;
+    const openMouth=Math.sin(u.talkTimer)>0.15;
+    u.faceMat.map=blinking?u.texBlink:(openMouth?u.texTalk:u.texOpen);
+  }else{
+    u.faceMat.map=blinking?u.texBlink:u.texOpen;
+  }
+
+  // Breathing & natural idle motion
+  u.upper.position.y=0.98+Math.sin(t*2.1+(opts.phase||0))*0.008;
+
+  if(speedRatio>0.04){
+    u.walkCycle+=dt*(5.2+speedRatio*4.2);
+    const a=Math.sin(u.walkCycle)*Math.min(1,speedRatio)*0.68;
+    u.ll.rotation.x=a;u.lr.rotation.x=-a;
+    u.al.rotation.x=-a*0.65;u.ar.rotation.x=a*0.65;
+    u.al.userData.elbow.rotation.x=-0.22-Math.max(0,-a)*0.28;
+    u.ar.userData.elbow.rotation.x=-0.22-Math.max(0,a)*0.28;
+    u.upper.rotation.z=Math.sin(u.walkCycle)*0.025;
+  }else{
+    // Smooth return to relaxed stance
+    u.ll.rotation.x*=0.86;u.lr.rotation.x*=0.86;
+    u.upper.rotation.z=Math.sin(t*0.9+(opts.phase||0))*0.015;
+    if(opts.working){
+      // Working / typing at console
+      u.al.rotation.x=-0.85+Math.sin(t*6.5)*0.08;
+      u.ar.rotation.x=-0.85+Math.cos(t*7.2)*0.08;
+      u.al.userData.elbow.rotation.x=-0.45;
+      u.ar.userData.elbow.rotation.x=-0.45;
+    }else if(isTalking){
+      // Expressive conversation gesture
+      u.al.rotation.x=-0.18;
+      u.ar.rotation.x=-0.52+Math.sin(t*4.2)*0.16;
+      u.al.userData.elbow.rotation.x=-0.35;
+      u.ar.userData.elbow.rotation.x=-0.65+Math.cos(t*4.2)*0.15;
+    }else if(opts.guarding){
+      // Alert guard posture
+      u.al.rotation.x=-0.28;u.ar.rotation.x=-0.34;
+      u.al.userData.elbow.rotation.x=-0.55;u.ar.userData.elbow.rotation.x=-0.62;
+    }else{
+      u.al.rotation.x=Math.sin(t*1.4+(opts.phase||0))*0.04;
+      u.ar.rotation.x=-Math.sin(t*1.4+(opts.phase||0))*0.04;
+      u.al.userData.elbow.rotation.x=-0.16;
+      u.ar.userData.elbow.rotation.x=-0.16;
+    }
+  }
+
+  // Head look / nod
+  if(isTalking){
+    u.headGrp.rotation.x=Math.sin(t*3.8)*0.06;
+    u.headGrp.rotation.y=Math.sin(t*1.9)*0.08;
+  }else if(opts.lookYaw!==undefined){
+    u.headGrp.rotation.y+=(opts.lookYaw-u.headGrp.rotation.y)*Math.min(1,dt*6);
+    u.headGrp.rotation.x*=0.9;
+  }else{
+    u.headGrp.rotation.y=Math.sin(t*0.65+(opts.phase||0))*0.18;
+    u.headGrp.rotation.x=0;
+  }
+}
+
+function addNameTag(parent,text,color="#43e3ff"){
+  const c=document.createElement("canvas");c.width=512;c.height=84;
+  const g=c.getContext("2d");
+  g.fillStyle="rgba(4,14,22,.84)";g.fillRect(6,8,500,68);
+  g.strokeStyle=color;g.lineWidth=4;g.strokeRect(6,8,500,68);
+  g.font="bold 28px Bahnschrift,Arial,sans-serif";g.textAlign="center";g.textBaseline="middle";
+  g.fillStyle="#eef8fc";g.fillText(text,256,43);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+  sp.scale.set(2.05,.34,1);sp.position.set(0,2.22,0);sp.renderOrder=20;
+  parent.add(sp);
+  return sp;
+}
+
+/* ==================== REALISTIC SOLID 3D CONTAINERS (LOCKERS / CRATES / CABINETS) ==================== */
+function addContainer(opts){
+  const g=new THREE.Group();
+  g.position.set(opts.x,0,opts.z);
+  g.rotation.y=opts.rot||0;
+  W.add(g);
+
+  const w=opts.w||1.1, h=opts.h||1.95, d=opts.d||0.68;
+  const bodyMat=new THREE.MeshStandardMaterial({color:opts.bodyColor||0x20313d,roughness:.66,metalness:.52});
+  const trimMat=new THREE.MeshStandardMaterial({color:0x131b22,roughness:.72,metalness:.6});
+  const ledMat=new THREE.MeshBasicMaterial({color:0xffb347});
+
+  let doorPivot=null, openAxis="y", openTarget=-1.35;
+
+  if(opts.type==="locker"){
+    // Outer steel carcass
+    const back=new THREE.Mesh(new THREE.BoxGeometry(w,h,d-.06),bodyMat);
+    back.position.set(0,h/2,-.03);back.castShadow=back.receiveShadow=true;g.add(back);
+    // Dark recessed interior shelf illusion
+    const plinth=new THREE.Mesh(new THREE.BoxGeometry(w+.04,.1,d+.04),trimMat);
+    plinth.position.y=.05;g.add(plinth);
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(w+.05,.07,d+.05),trimMat);
+    cap.position.y=h+.02;g.add(cap);
+    // Hinged door on left edge
+    doorPivot=new THREE.Group();doorPivot.position.set(-w/2+.04,h/2,d/2-.02);g.add(doorPivot);
+    const dTex=makeLockerDoorTex(opts.doorHex||"#253c4d",opts.stripeHex||"#d99b2e",opts.code||"K9-01");
+    const doorMesh=new THREE.Mesh(new THREE.BoxGeometry(w-.08,h-.14,.05),new THREE.MeshStandardMaterial({map:dTex,roughness:.64,metalness:.42}));
+    doorMesh.position.x=(w-.08)/2;doorMesh.castShadow=true;doorPivot.add(doorMesh);
+    // Small status indicator LED on top frame
+    const led=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,.04),ledMat);
+    led.position.set(0,h+.02,d/2+.02);g.add(led);
+  }else if(opts.type==="crate"){
+    const cTex=makeCrateTex(opts.crateHex||"#2f3c33",opts.code||"CARGO");
+    const cMat=new THREE.MeshStandardMaterial({map:cTex,roughness:.74,metalness:.36});
+    const box=new THREE.Mesh(new THREE.BoxGeometry(w,h-.14,d),cMat);
+    box.position.y=(h-.14)/2;box.castShadow=box.receiveShadow=true;g.add(box);
+    // Hinged lid on back edge
+    doorPivot=new THREE.Group();doorPivot.position.set(0,h-.14,-d/2);g.add(doorPivot);
+    const lid=new THREE.Mesh(new THREE.BoxGeometry(w+.04,.14,d+.04),bodyMat);
+    lid.position.set(0,.07,d/2);lid.castShadow=true;doorPivot.add(lid);
+    // Corner latches
+    for(const sx of [-w*.32,w*.32]){
+      const latch=new THREE.Mesh(new THREE.BoxGeometry(.1,.18,.06),MAT.amberMetal);
+      latch.position.set(sx,h-.16,d/2+.02);g.add(latch);
+    }
+    const led=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),ledMat);
+    led.position.set(w/2-.08,h-.16,d/2+.03);g.add(led);
+    openAxis="x";openTarget=-0.85;
+  }else{
+    // Mechanic tool cabinet / broken hoist housing
+    const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),bodyMat);
+    body.position.y=h/2;body.castShadow=body.receiveShadow=true;g.add(body);
+    // Drawer strips or gear hatch
+    for(let i=0;i<3;i++){
+      const dr=new THREE.Mesh(new THREE.BoxGeometry(w-.12,h*.22,.04),trimMat);
+      dr.position.set(0,.28+i*(h*.28),d/2+.01);g.add(dr);
+      const hdl=new THREE.Mesh(new THREE.BoxGeometry(w*.38,.035,.05),MAT.steel);
+      hdl.position.set(0,.28+i*(h*.28),d/2+.04);g.add(hdl);
+    }
+    if(opts.type==="winch_wreck"){
+      const wheel=new THREE.Mesh(new THREE.TorusGeometry(.26,.06,8,16),MAT.amberMetal);
+      wheel.position.set(0,h+.22,0);g.add(wheel);
+    }
+    doorPivot=new THREE.Group();doorPivot.position.set(0,h-.18,d/2);g.add(doorPivot);
+    const topDr=new THREE.Mesh(new THREE.BoxGeometry(w-.12,.2,.05),MAT.amberMetal);
+    doorPivot.add(topDr);
+    const led=new THREE.Mesh(new THREE.BoxGeometry(.18,.04,.04),ledMat);
+    led.position.set(0,h+.02,d/2);g.add(led);
+    openAxis="z";openTarget=0.32;
+  }
+
+  // SOLID AABB COLLISION — player & NPCs can NEVER pass through!
+  const rot=Math.abs(Math.sin(opts.rot||0));
+  const halfX=(rot>0.5?d:w)/2+0.06;
+  const halfZ=(rot>0.5?w:d)/2+0.06;
+  COL.push({x0:opts.x-halfX,x1:opts.x+halfX,z0:opts.z-halfZ,z1:opts.z+halfZ,on:true});
+
+  const cObj={
+    id:opts.id,title:opts.title,desc:opts.desc,
+    items:[...(opts.items||[])],
+    opened:false,openProgress:0,
+    doorPivot,openAxis,openTarget,ledMat,
+    onTake:opts.onTake||null
+  };
+  CONTAINERS.push(cObj);
+
+  // Place interaction point right in front of container door
+  const fx=opts.x+Math.sin(opts.rot||0)*(d/2+0.75);
+  const fz=opts.z+Math.cos(opts.rot||0)*(d/2+0.75);
+  addIA(fx,fz,"Ara: "+opts.title,()=>openContainerModal(cObj),2.05,()=>true);
+  return cObj;
+}
+
+const ITEM_CASUAL={
+  beam:"kalın bir çelik kiriş",pulley:"ağır bir yük makarası",cable:"kalın bir çelik halat",
+  jack:"hidrolik bir kriko",hose:"çelik örgülü basınç hortumu",rustchain:"eski paslı bir zincir",
+  bolts:"bir kutu cıvata",emptyo2:"ibresi sıfırda bir oksijen tüpü",fuse:"40 amperlik yedek sigorta",
+  motor:"küçük bir elektrik motoru",weight:"ağır dökme bir denge bloğu",cell:"şarjı dolu bir güç hücresi",
+  wornbelt:"çatlamış eski bir kayış",cap:"yedek kapasitör",caliper:"dijital kumpas",
+  multimeter:"bir multimetre",bearing:"dağılmış bir rulman",copper:"ince bakır tel bobini",
+  sealant:"sızdırmazlık macunu",sensor:"kablosu kesik bir basınç sensörü",
+  backup_drive:"B-02 etiketli korumalı bir yedek kayıt kartuşu",pcb:"yanmış eski bir devre kartı"
+};
+
+function joinNaturalTR(arr){
+  if(!arr.length)return "";
+  if(arr.length===1)return arr[0];
+  if(arr.length===2)return arr[0]+" ve "+arr[1];
+  return arr.slice(0,-1).join(", ")+" ve "+arr[arr.length-1];
+}
+
+function buildMaraBoxAdvice(box){
+  const ids=box.items;
+  const pName=(S.name||"Yolcu").toUpperCase();
+  const isRadio=(G.ch===1&&!F.open);
+  const nouns=ids.map(id=>ITEM_CASUAL[id]||ITEMS[id].name.toLowerCase());
+  const openVerb=box.title.toLowerCase().includes("dolab")?"Dolabı açtım":(box.title.toLowerCase().includes("vin")?"Bozuk vincin kapağını açtım":"Sandığı açtım");
+  const playerLine=isRadio
+    ? `${openVerb}. İçinde ${joinNaturalTR(nouns)} var — bunlardan işimize yarayan var mı?`
+    : `Şuna bir baksana; burada ${joinNaturalTR(nouns)} var.`;
+
+  const notes=[];
+  // Evaluate each item naturally without sounding like a game tutorial
+  if(ids.includes("beam"))notes.push("Çelik kirişi kesin al — hangi yolu seçersek seçelim yükü ona bindireceğiz.");
+  if(ids.includes("pulley"))notes.push("O yük makarası sağlam duruyorsa al; kirişle çelik halatı birleştirip üstten çekebiliriz.");
+  if(ids.includes("cable"))notes.push(G.ch===1?"Kalın çelik halat çok iş görür, al onu.":"Tambur için o çelik halata ihtiyacımız var, al.");
+  if(ids.includes("jack"))notes.push("Hidrolik kriko harika — basınç hortumuyla birlikte kapıyı alttan da kaldırabiliriz.");
+  if(ids.includes("hose"))notes.push("Basınç hortumu sağlam; hidrolik kriko bulursan ikisi kapıyı rahat kaldırır.");
+  if(ids.includes("motor")||ids.includes("weight"))notes.push("Motorla dökme ağırlığı mutlaka al; alt güvertedeki basınç kapısı onlarsız açılmaz.");
+  if(ids.includes("cell"))notes.push("Güç hücresi şart, onu hemen çantaya at.");
+  if(ids.includes("rustchain"))notes.push("Paslı zincire hiç bulaşma; tuz yemiştir o, yük bindiği an kopar.");
+  if(ids.includes("wornbelt"))notes.push("O çatlak kayış tamburda boşa döner, bırak kalsın.");
+  if(ids.includes("fuse"))notes.push("40'lık yedek sigorta şu an şart değil ama yerin varsa al, aşağıdaki panoda işimize yarar.");
+  if(ids.includes("cap"))notes.push("Yedek kapasitörü alırsan panoda elektrik kaybını epey azaltırız.");
+  if(ids.includes("multimeter"))notes.push("Multimetre kapıyı açmaz ama yerin varsa al; ilerideki panoda hattı önceden ölçeriz.");
+
+  if(ids.includes("backup_drive"))notes.push("B-02 yedek kayıt kartuşu! İşte aradığımız bu — hemen al, büyük ekrana bağlayıp açmaya çalışayım.");
+  const junk=ids.filter(i=>["bolts","emptyo2","caliper","bearing","copper","sealant","sensor","pcb"].includes(i));
+  if(junk.length){
+    if(notes.length)notes.push("Diğer ufak tefekleri bırakabilirsin, çantanda boşuna yer tutmasın.");
+    else notes.push(G.ch===2&&F.elecRoom?"Burada işimize yarayacak bir kayıt yok; diğer sunucu ve arşiv dolaplarına bak.":"Buradakilerin hiçbiri bu kapıyı kaldırmaya yaramaz; boşuna ağırlık yapma, diğer dolaplara bak.");
+  }
+  return {pName,playerLine,maraLine:notes.join(" "),isRadio};
+}
+
+function openContainerModal(box){
+  activeBox=box;
+  if(!box.opened){box.opened=true;clank()}
+  G.paused=true;
+  $("boxRadio").classList.remove("on");
+  $("boxRadio").innerHTML="";
+  renderContainerModal();
+  only("boxModal");
+}
+
+function renderContainerModal(){
+  if(!activeBox)return;
+  $("boxTitle").textContent=activeBox.title;
+  $("boxDesc").textContent=activeBox.desc;
+  $("boxCap").textContent=G.inv.length+"/6";
+  const askBtn=$("boxAsk");
+  const isRadio=(G.ch===1&&!F.open);
+  askBtn.textContent=isRadio?"📡 Mara'ya Sor":"💬 Mara'ya Göster";
+  askBtn.disabled=!activeBox.items.length;
+
+  const list=$("boxList");
+  if(!activeBox.items.length){
+    list.innerHTML='<div class="lootEmpty">İçinde alınacak başka bir şey kalmadı.</div>';
+    activeBox.ledMat.color.setHex(0x2a6648);
+    $("boxRadio").classList.remove("on");
+    return;
+  }
+  list.innerHTML='<div style="font-size:11px;letter-spacing:.12em;color:var(--mut);margin:2px 0 8px">İÇİNDEKİLER · '+activeBox.items.length+' PARÇA</div>'+activeBox.items.map((id,idx)=>{
+    const it=ITEMS[id];
+    return `<div class="lootRow">
+      <div class="lootInfo"><b>${it.icon} ${it.name}</b><small>${it.desc}</small></div>
+      <button class="btn sm" data-idx="${idx}">ÇANTAYA AL</button>
+    </div>`;
+  }).join("");
+  list.querySelectorAll("button").forEach(btn=>{
+    btn.onclick=()=>{
+      const idx=+btn.dataset.idx,id=activeBox.items[idx];
+      if(G.inv.length>=6){toast("Çantan dolu (6/6)! Tab ile istemediğin bir parçayı bırakabilirsin.",3400);return}
+      activeBox.items.splice(idx,1);
+      G.inv.push(id);
+      updInv();
+      tone(680,.11,"sine",.14);
+      toast("Alındı: "+ITEMS[id].name,2000);
+      if(activeBox.onTake)activeBox.onTake(id);
+      checkHazardTrigger();
+      G.chk&&G.chk();
+      // Hide previous radio advice if item taken so user can re-ask for remaining items cleanly
+      $("boxRadio").classList.remove("on");
+      renderContainerModal();
+    };
+  });
+}
+
+$("boxAsk").onclick=()=>{
+  if(!activeBox||!activeBox.items.length)return;
+  const adv=buildMaraBoxAdvice(activeBox);
+  if(adv.isRadio)radioStatic(.32,.11);else tone(460,.07,"sine",.06);
+  const rb=$("boxRadio");
+  rb.innerHTML=`<div class="rLine rPl"><b>${adv.pName}:</b> “${adv.playerLine}”</div><div class="rLine rMa"><b>MARA${adv.isRadio?" (TELSİZ)":""}:</b> “${adv.maraLine}”</div>`;
+  rb.classList.add("on");
+};
+
+$("boxClose").onclick=()=>{activeBox=null;G.paused=false;only(null);requestLock()};
+
+/* ==================== INTERACTION & INVENTORY ==================== */
+function addIA(x,z,lab,fn,r=2.1,show=()=>true){IA.push({x,z,lab,fn,r,show})}
+const invHas=id=>G.inv.includes(id);
+function invDel(id){const i=G.inv.indexOf(id);if(i>=0)G.inv.splice(i,1);updInv()}
+function setPower(v){S.power=cl(v,0,100);$("pv").textContent=Math.round(S.power);$("pw").style.width=S.power+"%"}
+
+function updInv(){
+  $("inv").innerHTML=G.inv.length
+    ? G.inv.map(i=>{
+        const it=ITEMS[i];
+        return `<div class="sl">${it.icon} ${it.name}</div>`;
+      }).join("")
+    : '<div class="sl" style="color:var(--mut)">Çanta boş — dolapları ara</div>';
+
+  $("ic").textContent=G.inv.length;
+  $("il").innerHTML=G.inv.length
+    ? G.inv.map((i,idx)=>{
+        const it=ITEMS[i];
+        return `<div class="lootRow">
+          <div class="lootInfo"><b>${it.icon} ${it.name}</b><small>${it.desc}</small></div>
+          <button class="btn sm amber" data-drop="${idx}">BIRAK</button>
+        </div>`;
+      }).join("")
+    : '<div class="lootEmpty">Çantanda henüz ekipman yok.</div>';
+
+  $("il").querySelectorAll("button").forEach(b=>{
+    b.onclick=()=>{
+      const idx=+b.dataset.drop,id=G.inv[idx];
+      if(["motor","weight"].includes(id)&&G.ch===2){toast("Bu ana makine parçasını bırakma — kapı için lazım!",3000);return}
+      G.inv.splice(idx,1);updInv();toast(ITEMS[id].name+" bırakıldı.",2200);
+    };
+  });
+}
+$("invClose").onclick=()=>{G.paused=false;only(null);requestLock()};
+
+/* ==================== CHARACTERS SETUP ==================== */
+const PL=buildHuman({spKey:"PLAYER",glbName:"player",suit:0x22465e,pants:0x1b232b,skin:"#cfa082",hair:0x231914,isPassenger:true});
+const MA=buildHuman({spKey:"MARA",glbName:"mara",suit:0xb85e20,pants:0x252c28,skin:"#e3b393",hair:0x3d2215,trim:0xffb347,female:true,headset:true});
+addNameTag(MA,"MARA VOSS · BAŞMÜHENDİS","#ffb347");
+sc.add(PL,MA);
+
+function spawnNPC(cfg){
+  const n=buildHuman(cfg);
+  n.position.set(cfg.x,0,cfg.z);
+  n.rotation.y=cfg.rot||0;
+  addNameTag(n,cfg.label,cfg.tagColor||"#43e3ff");
+  W.add(n);
+  n.userData.ai={
+    state:"idle", // idle | walkTo | work | guard
+    tx:cfg.x,tz:cfg.z,
+    faceYaw:cfg.rot||0,
+    phase:Math.random()*6.28,
+    speed:2.1,
+    afterArrive:"idle"
+  };
+  NPCS.push(n);
+  return n;
+}
+
+function commandNPC(npc,tx,tz,afterArrive,faceYaw){
+  if(!npc||!npc.userData.ai)return;
+  const ai=npc.userData.ai;
+  ai.tx=tx;ai.tz=tz;ai.state="walkTo";ai.afterArrive=afterArrive||"idle";ai.faceYaw=faceYaw||0;
+}
+
+/* ==================== ENVIRONMENT DECORATIONS ==================== */
+function shaft(x,z,h){
+  const m=new THREE.Mesh(new THREE.ConeGeometry(h*.26,h,16,1,true),new THREE.MeshBasicMaterial({color:0x6bc7f0,transparent:true,opacity:.06,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  m.position.set(x,h/2,z);W.add(m);
+}
+function addPipe(a,b,r=.1){
+  const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),MAT.steel);
+  m.position.copy(a).add(b).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());
+  W.add(m);
+}
+function addHazardStripe(x,z,len,axis="x"){
+  const mat=new THREE.MeshStandardMaterial({color:0xd19422,roughness:.7});
+  for(let i=0;i<len;i+=.46){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(axis==="x"?.24:.12,.015,axis==="x"?.12:.24),mat);
+    m.position.set(x+(axis==="x"?i:0),.015,z+(axis==="z"?i:0));W.add(m);
+  }
+}
+
+/* ==================== CHAPTER 1: M/S KESTREL-9 CARGO AIRLOCK ==================== */
+let RG={},dLamp,dLight,doorM,fallingCrate=null,dangerRing=null,hazardState=0,hazardClock=0,npcIlyas=null,npcEce=null;
+let waypointTarget=null,waypointLabel="";
+
+function setWP(x,y,z,label){waypointTarget=x===null?null:V(x,y,z);waypointLabel=label||""}
+
+function checkHazardTrigger(){
+  if(G.ch===1&&G.inv.length>=2&&hazardState===0){
+    hazardState=1;hazardClock=0;musicTension=0.8;
+    toast("UYARI: ÜST VİNÇTEN KARGO KASASI KOPTU! KIRMIZI ALANDAN KAÇ!",4800);
+    bark("MARA","Yukarı bak! Kasa halatı koptu — hemen kenara çekil!");
+    tone(110,.7,"sawtooth",.2);
+  }
+}
+
+function build1(){
+  resetWorld();
+  hazardState=0;hazardClock=0;musicTension=0;G.ch1Method="";
+  ceil=99;sc.fog.density=.028;
+
+  // Ship outer service deck & hull superstructure
+  B(-7,22,-.5,0,-7,7,"floor",false);
+  B(-7,22,0,1.05,-7.35,-7,"steel");
+  B(-7,22,0,1.05,7,7.35,"steel");
+  B(-7.35,-7,0,1.05,-7.35,7.35,"steel");
+
+  // Dark Atlantic ocean waves outside rail
+  const seaGeo=new THREE.PlaneGeometry(340,340,32,32);
+  const sea=new THREE.Mesh(seaGeo,new THREE.MeshStandardMaterial({color:0x071b27,roughness:.25,metalness:.65}));
+  sea.rotation.x=-Math.PI/2;sea.position.y=-7.5;W.add(sea);
+  // Distant ship superstructure towers
+  B(22,64,5,15,-34,34,"dark",false);
+  B(22,64,-4,15,7.35,34,"wall",false);
+  B(22,64,-4,15,-34,-7.35,"wall",false);
+  // Upper deck cabin windows (dark / dim emergency glow)
+  for(let i=0;i<14;i++)B(21.8,22,6.2+(i%3)*2.3,6.7+(i%3)*2.3,-24+i*3.6,-22.9+i*3.6,i%4?"cyan":"amber",false);
+
+  // Bulkhead wall + interior maintenance bay (x:22..38, z:-5..5)
+  B(21.75,22.25,0,5,-7,-2,"wall");B(21.75,22.25,0,5,2,7,"wall");B(21.75,22.25,3.7,5,-2,2,"wall",false);
+  B(22,38,-.5,0,-5,5,"floor",false);
+  B(22,38,0,4.6,-5.4,-5,"wall");B(22,38,0,4.6,5,5.4,"wall");B(38,38.5,0,4.6,-5.4,5.4,"wall");
+  B(22,38,4.6,5.1,-5.4,5.4,"dark",false);
+
+  // Collapsed heavy bulkhead door
+  doorM=B(21.8,22.2,0,3.7,-2,2,"steel",false);
+  const dc={x0:21.55,x1:22.45,z0:-2.05,z1:2.05,on:true};COL.push(dc);doorM.userData.cc=dc;
+  doorM.rotation.x=.035;
+  for(let i=0;i<5;i++){
+    const st=new THREE.Mesh(new THREE.BoxGeometry(.05,.28,.55),MAT.amber);
+    st.position.set(-.23,-1.2+i*.58,-1.4+(i%2)*2.8);doorM.add(st);
+  }
+
+  // Structural columns & pipes
+  for(let x=-4;x<=18;x+=5.5){
+    addPipe(V(x,4.1,-6.7),V(x,4.1,6.7),.07);
+    addPipe(V(x,0,-6.7),V(x,4.1,-6.7),.08);
+    addPipe(V(x,0,6.7),V(x,4.1,6.7),.08);
+  }
+  addPipe(V(-6,.24,-6.4),V(21,.24,-6.4),.12);
+  addPipe(V(-6,.24,6.4),V(21,.24,6.4),.12);
+  addHazardStripe(-4,-6.1,8,"x");addHazardStripe(12,6.0,8,"x");
+  addHazardStripe(20.6,-2.4,4.8,"z");
+
+  // Engineering Rig visuals (both Solution A: Palanga & Solution B: Hidrolik)
+  cyl(.14,7.6,21,3.8,-2.8,"steel");cyl(.14,7.6,21,3.8,2.8,"steel");
+  RG={};
+  RG.beam=cyl(.13,5.8,21,7.5,0,"steel",0,1.57);
+  RG.pulley=new THREE.Mesh(new THREE.TorusGeometry(.38,.11,8,18),MAT.amberMetal);
+  RG.pulley.position.set(21,7.0,0);RG.pulley.rotation.y=1.57;W.add(RG.pulley);
+  RG.cable=cyl(.045,1,21.7,4.8,0,"dark");
+  // Solution B Hydraulic Jack + Hose visuals under door
+  RG.jack=new THREE.Group();RG.jack.position.set(21.15,0,-1.1);
+  const jBase=new THREE.Mesh(new THREE.BoxGeometry(.65,.22,.65),MAT.dark);jBase.position.y=.11;RG.jack.add(jBase);
+  const jCyl=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.95,12),MAT.amberMetal);jCyl.position.y=.55;RG.jack.add(jCyl);
+  RG.jackPiston=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1.1,10),MAT.steel);RG.jackPiston.position.y=.95;RG.jack.add(RG.jackPiston);
+  W.add(RG.jack);
+  RG.hose=cyl(.045,3.2,20.2,.25,0.6,"amberMetal",0,Math.PI/2);
+  RG.beam.visible=RG.pulley.visible=RG.cable.visible=RG.jack.visible=RG.hose.visible=false;
+
+  // Anchor ring marker (subtle cyan ring on bulkhead left)
+  const an=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,6,24),MAT.cyan);
+  an.position.set(21.45,2.0,-2.55);an.rotation.y=1.57;W.add(an);BOB.push(an);
+
+  // Manual Winch / Hydraulic Pump Stand (with solid collision!)
+  const winchRig=new THREE.Group();winchRig.position.set(18.7,0,2.35);W.add(winchRig);
+  const wb=new THREE.Mesh(new THREE.BoxGeometry(.85,.2,.75),MAT.steel);wb.position.y=.1;winchRig.add(wb);
+  const wp=new THREE.Mesh(new THREE.CylinderGeometry(.11,.15,1.0,12),MAT.dark);wp.position.y=.65;winchRig.add(wp);
+  const wh=new THREE.Mesh(new THREE.BoxGeometry(.68,.44,.44),MAT.dark);wh.position.y=1.15;winchRig.add(wh);
+  RG.drum=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.56,16),MAT.amberMetal);RG.drum.rotation.z=Math.PI/2;RG.drum.position.set(0,1.16,.3);winchRig.add(RG.drum);
+  RG.lever=new THREE.Group();RG.lever.position.set(.34,1.25,.32);winchRig.add(RG.lever);
+  const lArm=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.78,10),MAT.amberMetal);lArm.position.y=.35;RG.lever.add(lArm);
+  RG.winchLamp=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),MAT.amber);RG.winchLamp.position.set(-.22,1.42,0);winchRig.add(RG.winchLamp);
+  COL.push({x0:18.2,x1:19.2,z0:1.9,z1:2.8,on:true});
+
+  // Lights
+  L(0x43e3ff,1.2,4,4.8,0,20,1);L(0xffb347,1.1,12,4.8,-3,18,0);
+  dLight=L(0xff4757,2.0,20,4.2,0,12,3);dLamp=lamp(21.3,4.1,0,"red");
+  L(0x52c4e0,1.3,27,3.8,0,15,0);L(0xffb347,1.0,34,3.8,-2.5,14,0);L(0x52c4e0,1.2,35,3.8,2.5,14,1);
+  SL=new THREE.SpotLight(0xa8dcff,2.4,50,.45,.65);SL.position.set(-5,9,-5);W.add(SL,SL.target);
+  shaft(3,-5,9);shaft(14,4,9);
+
+  // Falling cargo crate hazard + floor warning circle
+  fallingCrate=new THREE.Group();fallingCrate.position.set(12,9.5,0);W.add(fallingCrate);
+  const fcMesh=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.05,1.25),new THREE.MeshStandardMaterial({map:makeCrateTex("#4a3628","DANGER"),roughness:.72,metalness:.35}));
+  fallingCrate.add(fcMesh);fallingCrate.visible=false;
+  dangerRing=new THREE.Mesh(new THREE.RingGeometry(1.6,2.15,28),new THREE.MeshBasicMaterial({color:0xff3344,side:THREE.DoubleSide,transparent:true,opacity:.75}));
+  dangerRing.rotation.x=-Math.PI/2;dangerRing.position.set(12,.04,0);dangerRing.visible=false;W.add(dangerRing);
+
+  // === REALISTIC SOLID 3D SEARCHABLE CONTAINERS (DECK 1) ===
+  addContainer({
+    id:"c_rack",type:"crate",x:8.2,z:-5.7,rot:0,w:1.8,h:.95,d:.95,crateHex:"#323c42",code:"STEEL-01",
+    title:"İskele Destek Sandığı",desc:"Ağır bakım malzemeleri ve ölçüm aletleri.",
+    items:["beam","bolts","caliper"]
+  });
+  addContainer({
+    id:"c_winch",type:"winch_wreck",x:13.6,z:5.4,rot:Math.PI,w:1.3,h:1.15,d:.85,bodyColor:0x2d3a42,
+    title:"Arızalı Servis Vinci",desc:"Dış kapağı gevşemiş eski güverte vinci.",
+    items:["pulley","bearing"]
+  });
+  addContainer({
+    id:"c_cargo4",type:"crate",x:3.2,z:5.2,rot:Math.PI,w:1.35,h:1.05,d:.95,crateHex:"#3b3528",code:"HALAT-04",
+    title:"Kargo Sandığı #04",desc:"Bağlama halatları, eski zincirler ve yalıtım malzemesi.",
+    items:["cable","rustchain","sealant"]
+  });
+  addContainer({
+    id:"c_locker_red",type:"locker",x:14.2,z:-6.1,rot:0,w:1.05,h:1.95,d:.68,bodyColor:0x4a2222,doorHex:"#632828",stripeHex:"#e0a332",code:"HYD-02",
+    title:"Kırmızı Hidrolik Dolabı",desc:"Acil durum kaldırma ve hidrolik bakım dolabı.",
+    items:["jack"]
+  });
+  addContainer({
+    id:"c_locker_navy",type:"locker",x:4.4,z:-6.1,rot:0,w:1.05,h:1.95,d:.68,bodyColor:0x1d3142,doorHex:"#254157",stripeHex:"#43e3ff",code:"ENG-09",
+    title:"Acil Servis Dolabı",desc:"Basınç hortumları, sigortalar ve elektrik test aletleri.",
+    items:["hose","fuse","multimeter"]
+  });
+  addContainer({
+    id:"c_old_case",type:"crate",x:16.2,z:5.4,rot:Math.PI,w:1.1,h:.85,d:.8,crateHex:"#2b3630",code:"O2-RES",
+    title:"Eski Ekipman Kasası",desc:"Etiketi solmuş acil solunum ve kablo kutusu.",
+    items:["emptyo2","copper"]
+  });
+
+  // Interior Maintenance Bay furniture (solid!)
+  addContainer({
+    id:"c_bay_locker",type:"locker",x:30.6,z:-4.45,rot:0,w:1.3,h:1.95,d:.72,bodyColor:0x1f3640,doorHex:"#284854",stripeHex:"#ffb347",code:"BAKIM",
+    title:"İç Bakım Dolabı",desc:"Alt güverte kapı aktarım parçaları ve yedek sensörler.",
+    items:["motor","weight","sensor"],
+    onTake:()=>{if(!G.inv.includes("motor")||!G.inv.includes("weight"))return;F.lock=1;checkBayGoal()}
+  });
+
+  // East Terminal desk (solid!)
+  B(35.8,37.4,0,1.45,-1.1,1.1,"dark",true);
+  const scr1=new THREE.Mesh(new THREE.BoxGeometry(.06,.7,1.1),MAT.cyan);scr1.position.set(35.76,1.48,0);W.add(scr1);
+
+  // Comms Recorder Table (solid!)
+  B(24.6,26.1,0,1.0,-4.5,-3.3,"dark",true);
+  const recLamp=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),MAT.amber);recLamp.position.set(25.35,1.12,-3.85);W.add(recLamp);
+
+  // NPCs inside bay (alive & reactive!)
+  npcIlyas=spawnNPC({spKey:"ILYAS",glbName:"ilyas",label:"İLYAS DEMİR · TEKNİSYEN",tagColor:"#d4a86a",x:27.6,z:3.3,rot:-Math.PI*.75,suit:0x2d574f,pants:0x1c2529,skin:"#b37e61",hair:0x1a1715,beard:true,hatColor:0xe8b82e});
+  npcEce=spawnNPC({spKey:"ECE",glbName:"ece",label:"ECE YALIN · GÜVENLİK",tagColor:"#9ed8ff",x:33.2,z:3.2,rot:-Math.PI*.85,suit:0x2d3e4f,pants:0x19222b,skin:"#d9a68b",hair:0x1f1822,female:true});
+
+  // Interactions (Natural, grounded Turkish — Passenger + Chief Engineer Mara)
+  addIA(20.4,0,"İncele: çöken bölme kapısı",async()=>{
+    radioStatic(.25,.09);
+    await say([
+      ["PLAYER","Kapının önündeyim. Altından tuttum ama kımıldamıyor bile, acayip ağır."],
+      ["MARA","Hidrolik kilit sıkıştıysa el gücüyle açılmaz. Sol tarafta bir çapa halkası göreceksin — oraya bir çelik kiriş oturtmamız lazım."],
+      ["MARA","Üstten çekmek için makara ve sağlam bir çelik halat bulursan palanga kurarız. Ya da kırmızı dolapta hidrolik kriko duruyorsa, basınç hortumuyla alttan da kaldırabiliriz."]
+    ]);
+    F.insp=1;updateCh1Goal();
+  },2.4,()=>!F.open);
+
+  addIA(20.3,-2.55,"Kur: kaldırma düzeneği (çapa noktası)",anchorCh1,2.8,()=>!F.open);
+  addIA(18.7,2.35,"Çalıştır: kaldırma kolu",winchCh1,2.7,()=>!F.open);
+
+  addIA(27.6,3.3,"Konuş: İlyas Demir",async()=>{
+    if(!F.ilyasTalk){
+      F.ilyasTalk=1;
+      await say([
+        ["ILYAS","Dur, yaklaşma! Güvenlikten değilsin, değil mi?"],
+        ["PLAYER","Sakin ol, yolcuyum. Mara'yla kapıyı yeni açtık. Burada ne dönüyor?"],
+        ["ILYAS","Elektrikler gitmeden iki dakika önce biri WARDEN odasına girdi. Üst güverte kartı okuttu, sonra bütün kapılar üstümüze kapandı. Arıza falan değil bu!"],
+        ["MARA","İlyas, derin nefes al. Kapı ağzını kolla, kimse gelirse haber ver."]
+      ]);
+      collectClue("crew_badge");
+      commandNPC(npcIlyas,22.8,2.1,"guard",-Math.PI/2);
+      toast("İlyas kapı ağzında nöbete geçti.",2600);
+      checkBayGoal();
+    }else{
+      await say([["ILYAS","Dış güverte şimdilik boş. Siz işinizi bitirin, gözüm kapıda."]]);
+    }
+  },2.6,()=>F.open);
+
+  addIA(33.2,3.2,"Konuş: Ece Yalın",async()=>{
+    if(!F.eceTalk){
+      F.eceTalk=1;
+      await say([
+        ["ECE","Gemi güvenliğinden Ece. Bize 'tahliye başladı' diye mesaj geçtiler ama hemen ardından koridor kameraları on iki dakika boyunca silindi."],
+        ["PLAYER","Gemi bilgisayarı kendi kendine mi sildi yani?"],
+        ["ECE","Hayır, ekranda insan girişi vardı. Masadaki vardiya kaydını dinle, ne demek istediğimi duyacaksın. Ben de hatları tarıyorum."]
+      ]);
+      collectClue("camera_gap");
+      commandNPC(npcEce,26.6,-3.1,"work",Math.PI);
+      toast("Ece haberleşme masasına geçip kayıtları tarıyor.",2800);
+      checkBayGoal();
+    }else{
+      await say([["ECE","02:14 ile 02:26 arası bomboş. Biri o on iki dakikayı bilerek yok etmiş."]]);
+    }
+  },2.6,()=>F.open);
+
+  addIA(25.35,-2.9,"Dinle: 02:14 vardiya ses kaydı",async()=>{
+    if(!F.shiftAudio){
+      F.shiftAudio=1;
+      await say([
+        ["KAYIT","...saat 02:14. Tahliye sireni hiç çalmadı ama köprüüstünden 'tahliye tamamlandı' raporu geçildi! Yolcular hâlâ içeride, kimse bizi duymuyor mu?!"],
+        ["PLAYER","Dışarıya herkesi kurtardık diye yalan söylemişler..."],
+        ["MARA","Ve biz burada kilitliyiz. Doğu ucundaki terminale bakalım."]
+      ]);
+      collectClue("shift_audio");
+      checkBayGoal();
+    }else toast("Vardiya kaydı zaten delil panosunda.");
+  },2.3,()=>F.open);
+
+  addIA(35.0,0,"Oku: Doğu Güverte Terminali",term1,2.3,()=>F.open);
+}
+
+function updateCh1Goal(){
+  if(F.open)return checkBayGoal();
+  const hasA=F.b&&F.p&&F.k;
+  const hasB=F.b&&F.j&&F.h;
+  if(hasA||hasB){
+    obj("Kaldırma kolunu çalıştır ve kapıyı aç!");
+    setWP(18.7,1.6,2.35,"VİNÇ / POMPA KOLU");
+    return;
+  }
+  const canA=(F.b||invHas("beam"))&&(F.p||invHas("pulley"))&&(F.k||invHas("cable"));
+  const canB=(F.b||invHas("beam"))&&(F.j||invHas("jack"))&&(F.h||invHas("hose"));
+  if(canA||canB){
+    obj("Parçalar tamam! Çapa noktasına gidip düzeneği kur ("+(canA?"Palanga":"Hidrolik")+")");
+    setWP(21.2,2.1,-2.55,"ÇAPA NOKTASI");
+  }else{
+    obj("Dolap ve sandıkları ara: (Kiriş+Makara+Halat) VEYA (Kiriş+Kriko+Hortum)");
+    setWP(14.2,1.6,-6.1,"DOLAP / SANDIKLARI ARA");
+  }
+}
+
+function checkBayGoal(){
+  if(!F.ilyasTalk){obj("İçerideki teknisyen İlyas Demir ile konuş");setWP(27.6,2.0,3.3,"İLYAS DEMİR");return}
+  if(!F.eceTalk){obj("Güvenlik görevlisi Ece Yalın ile konuş");setWP(33.2,2.0,3.2,"ECE YALIN");return}
+  if(!F.shiftAudio){obj("Masadaki 02:14 vardiya ses kaydını dinle");setWP(25.35,1.4,-3.8,"SES KAYDI");return}
+  if(!F.lock){obj("İç Bakım Dolabı'ndan Motor ve Karşı Ağırlığı al");setWP(30.6,1.6,-4.4,"BAKIM DOLABI");return}
+  obj("Doğu Güverte Terminali'ni oku (Bölüm 01 Finali)");
+  setWP(35.8,1.8,0,"DOĞU TERMİNALİ");
+}
+
+async function anchorCh1(){
+  let added=0;
+  if(!F.b&&invHas("beam")){invDel("beam");F.b=1;RG.beam.visible=true;added++;clank()}
+  // Solution A pieces
+  if(!F.p&&invHas("pulley")){invDel("pulley");F.p=1;RG.pulley.visible=true;added++;clank()}
+  if(!F.k&&invHas("cable")){invDel("cable");F.k=1;RG.cable.visible=true;added++;clank()}
+  // Solution B pieces
+  if(!F.j&&invHas("jack")){invDel("jack");F.j=1;RG.jack.visible=true;added++;clank()}
+  if(!F.h&&invHas("hose")){invDel("hose");F.h=1;RG.hose.visible=true;added++;clank()}
+
+  const okA=F.b&&F.p&&F.k;
+  const okB=F.b&&F.j&&F.h;
+  if(okA||okB){
+    F.rig=1;
+    G.ch1Method=okA?"Palanga (Üst Vinç)":"Hidrolik Kriko";
+    RG.winchLamp.material=MAT.cyan;
+    tone(740,.2,"sine",.18);
+    toast(G.ch1Method+" düzeneği kuruldu! Şimdi kaldırma kolunu çek.",4200);
+    bark("MARA","Tamamdır, yük oturdu! Şimdi sağdaki kaldırma kolunu çek.");
+  }else if(added){
+    toast("Parça yerine oturtuldu. Eksik parçalar için dolapları ara.",3400);
+  }else if(invHas("rustchain")&&!F.k&&!F.h){
+    await say([
+      ["PLAYER","Elimde şu eski zincir var, bununla çekemez miyiz?"],
+      ["MARA","Sakın bağlama! Baklaları tuzlu sudan çürümüş, yük bindiği an kopup yüzüne patlar. Sağlam bir çelik halat ya da basınç hortumu bul."]
+    ]);
+  }else if(G.inv.some(i=>["bolts","caliper","bearing","sealant","emptyo2","copper","multimeter","fuse"].includes(i))){
+    bark("MARA","Elindekiler bu tonlarca kapıyı kaldırmaz. Bize Çelik Kiriş ve ya Makara+Halat ya da Hidrolik Kriko+Hortum lazım.");
+    toast("Elindeki aletler bu çapa noktasına uymuyor.",3600);
+  }else{
+    toast("Eksik parça! (Kiriş+Makara+Halat) veya (Kiriş+Kriko+Hortum) bul.",4000);
+  }
+  updateCh1Goal();
+}
+
+async function winchCh1(){
+  if(!F.rig){toast("Önce çapa noktasına kaldırma düzeneğini kurmalısın.",3400);return}
+  if(F.open)return;
+  F.open=1;musicTension=0;
+  cine={p:V(14.5,2.8,-4.5),l:V(22,2.6,0)};
+  await wait(.5);rumble(4.2,.55);tone(115,.9,"sawtooth",.14);shake=.11;
+  dLight.color.setHex(0xffb347);dLamp.material=MAT.amber;
+
+  await anim(4.2,k=>{
+    const e=ease(k),y=1.85+3.3*e;
+    doorM.position.y=y;
+    const top=y+1.85,len=Math.max(.05,7.0-top);
+    if(RG.cable.visible){RG.cable.scale.y=len;RG.cable.position.y=top+len/2;RG.pulley.rotation.x=k*12}
+    if(RG.jack.visible){RG.jackPiston.position.y=.95+e*2.4}
+    RG.lever.rotation.z=-e*2.4;RG.drum.rotation.x=k*16;shake=.09*(1-k*.5);
+  });
+
+  doorM.userData.cc.on=false;
+  dLight.color.setHex(0x43e3ff);dLamp.material=MAT.cyan;
+  tone(660,.25,"sine",.18);shake=0;
+
+  // Mara walks forward out of the doorway to greet you!
+  MA.visible=true;
+  MS.mode="go";MS.tx=23.6;MS.tz=-0.4;
+  cine={p:V(20.6,1.8,-2.4),l:V(24.2,1.5,0)};
+  await wait(1.5);
+  await say([
+    ["MARA","Sonunda… Az kalsın burada sabaha kadar kalacaktım. Sağ olasın {AD}, eli yatkınmış gerçekten."],
+    ["PLAYER","Sen tarif etmesen kapının önünde kalakalırdım. Yukarıdaki yolcular nerede, neden tek bir anons bile yok?"],
+    ["MARA","Bilmiyorum ama içeride iki arkadaşım daha var. Önce onlarla konuşalım, sonra doğu ucundaki terminale bakarız."]
+  ]);
+  cine=null;F.mara=1;MS.mode="follow";
+  checkBayGoal();
+}
+
+async function term1(){
+  if(!F.ilyasTalk||!F.eceTalk||!F.shiftAudio||!F.lock){
+    toast("Terminale geçmeden önce İlyas, Ece, ses kaydı ve Bakım Dolabı'nı tamamla.",4400);
+    checkBayGoal();return;
+  }
+  cine={p:V(33.8,1.9,-2.2),l:V(36.2,1.45,0)};
+  await rec(["M/S KESTREL-9 // GÜVERTE KİLİTLEME KAYDI","","SAAT: 02:14","İŞLEM: ALT GÜVERTE KARANTİNASI ONAYLANDI","YETKİLİ KART: M. VOSS (BAŞMÜHENDİS)"]);
+  collectClue("log_maintenance");
+  cine=null;
+
+  await say([
+    ["PLAYER","Bir saniye... Mara, kapıları kilitleyen kayıtta senin adın yazıyor."],
+    ["MARA","Biliyorum, ekrana bakınca korkunç duruyor. Ama o saatte ben üç kat aşağıdaki pompa odasındaydım, arıza açıyordum!"],
+    ["PLAYER","Beni az önce kapının önüne sen yönlendirdin... Sana nasıl güveneceğim?"]
+  ]);
+  const c=await pick(["Şimdilik sana inanıyorum, ama aşağıda kanıtını göreceğim.","Sana güvenmiyorum; sadece çıkış için mecburum."]);
+  if(c===0){S.trust++;await say([["MARA","Teşekkürler {AD}. Aşağıdaki basınç koridorunda zaman damgam hâlâ panoda duruyordur, gözünle gör."]])}
+  else{S.doubt++;await say([["MARA","Haklısın, yerinde olsam ben de şüphelenirdim. İnelim, gerçeği kendi gözünle gör."]])}
+  save();setMara();
+  await complete(1);
+}
+
+/* ==================== CHAPTER 2: PRESSURE CORRIDOR & CREW SHELTER ==================== */
+let LIFT={},dA,dB,dC,npcSelin=null,npcEmre=null,npcKerem=null;
+
+function build2(){
+  resetWorld();
+  musicTension=0.2;ceil=3.5;sc.fog.density=.038;
+
+  // Service corridor (x:0..20, z:-2.3..2.3)
+  B(0,20,-.5,0,-2.3,2.3,"floor",false);
+  B(0,20,3.5,4.0,-2.7,2.7,"dark",false);
+  B(0,20,0,3.5,-2.7,-2.3);B(0,20,0,3.5,2.3,2.7);B(-.6,0,0,3.5,-2.7,2.7);
+  addPipe(V(0,3.05,-1.95),V(20,3.05,-1.95),.1);
+  addPipe(V(0,3.05,1.95),V(20,3.05,1.95),.1);
+
+  // Main Bay & Crew Shelter (x:20.5..44, z:-7.5..7.5)
+  B(20.5,44,-.5,0,-7.5,7.5,"floor",false);
+  B(20.5,44,5.8,6.3,-7.5,7.5,"dark",false);
+  B(20.5,44,0,5.8,-8,-7.5);B(20.5,44,0,5.8,7.5,8);B(44,44.5,0,5.8,-8,8);
+  B(20,20.5,0,5.8,-7.5,-2.3);B(20,20.5,0,5.8,2.3,7.5);B(20,20.5,3.5,5.8,-2.3,2.3,"wall",false);
+
+  // Sliding Pressure Door
+  dA=B(20.1,20.4,0,3.5,-2.3,0,"steel",false);
+  dB=B(20.1,20.4,0,3.5,0,2.3,"steel",false);
+  dC=[{x0:19.9,x1:20.6,z0:-2.3,z1:0,on:true},{x0:19.9,x1:20.6,z0:0,z1:2.3,on:true}];COL.push(...dC);
+
+  // Lift Unit Base (solid!)
+  B(16.6,18.8,0,1.25,-2.3,-1.25,"dark",true);
+  LIFT={};
+  LIFT.motor=new THREE.Mesh(new THREE.BoxGeometry(.85,.55,.55),new THREE.MeshStandardMaterial({color:0x325a70,roughness:.5,metalness:.6}));
+  LIFT.motor.position.set(17.7,1.55,-1.75);
+  LIFT.cable=cyl(.045,2.5,19.1,1.85,-1.75,"dark",1.57);
+  LIFT.weight=new THREE.Mesh(new THREE.BoxGeometry(.55,.65,.55),MAT.amberMetal);LIFT.weight.position.set(16.9,.85,-1.75);
+  W.add(LIFT.motor,LIFT.weight);LIFT.motor.visible=LIFT.cable.visible=LIFT.weight.visible=false;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.035,6,22),MAT.cyan);ring.position.set(17.7,1.65,-1.18);W.add(ring);BOB.push(ring);
+
+  // Energy Panel
+  const scr=new THREE.Mesh(new THREE.BoxGeometry(1.15,.75,.06),MAT.cyan);scr.position.set(11.4,1.65,2.24);W.add(scr);
+
+  // Lights
+  L(0x43e3ff,1.2,4,2.9,0,10,1);L(0x43e3ff,1.0,11.5,2.9,0,10,0);
+  dLight=L(0xffb347,1.5,18.6,2.7,0,10,3);dLamp=lamp(19.6,3.1,0,"amber");
+  L(0x52c4e0,1.6,28,4.8,0,18,0);L(0xffb347,1.1,32,4.2,4.5,13,0);L(0x43e3ff,1.3,40,4.0,0,14,1);
+
+  // Structural pillars & Ocean Viewport Window
+  B(24,25.6,0,5.8,-5.2,-3.4,"steel",true);B(24,25.6,0,5.8,3.4,5.2,"steel",true);
+  B(40.5,42,0,1.45,-1.1,1.1,"dark",true);
+  const sc2=new THREE.Mesh(new THREE.BoxGeometry(.06,.75,1.15),MAT.cyan);sc2.position.set(40.46,1.55,0);W.add(sc2);
+
+  // Deep ocean glass window at east end
+  const ow=makeTex(256,128,(g,w,h)=>{
+    const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#146c8a");gr.addColorStop(1,"#020c14");
+    g.fillStyle=gr;g.fillRect(0,0,w,h);
+    for(let i=0;i<18;i++){g.fillStyle="rgba(140,225,255,.1)";g.fillRect(Math.random()*w,0,3+Math.random()*6,h)}
+  },false);
+  const wp=new THREE.Mesh(new THREE.PlaneGeometry(11,3.5),new THREE.MeshBasicMaterial({map:ow}));
+  wp.position.set(43.9,3.0,0);wp.rotation.y=-Math.PI/2;W.add(wp);
+  shaft(30,0,5.5);shaft(38,2.5,5.5);
+
+  // Dripping condensation
+  const dg=new THREE.BufferGeometry(),da=new Float32Array(45);
+  for(let i=0;i<15;i++){da[i*3]=[4,9.5,15][i%3];da[i*3+1]=Math.random()*3;da[i*3+2]=(i%2?1:-1)*1.6}
+  dg.setAttribute("position",new THREE.BufferAttribute(da,3));
+  DRIP=new THREE.Points(dg,new THREE.PointsMaterial({size:.07,color:0x9ce8ff}));W.add(DRIP);
+
+  // Crew Shelter zone visuals & solid desk/benches
+  const signC=makeTex(512,128,(g,w,h)=>{
+    g.fillStyle="#071722";g.fillRect(0,0,w,h);g.strokeStyle="#ffb347";g.lineWidth=8;g.strokeRect(6,6,w-12,h-12);
+    g.fillStyle="#ffffff";g.font="bold 40px Bahnschrift,Arial";g.textAlign="center";g.fillText("PERSONEL & YOLCU SIĞINAĞI",w/2,58);
+    g.fillStyle="#43e3ff";g.font="22px Consolas,monospace";g.fillText("GÜVERTE -2 · ACİL TOPLANMA",w/2,98);
+  },false);
+  const signM=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.3),new THREE.MeshBasicMaterial({map:signC,side:THREE.DoubleSide}));
+  signM.position.set(32,2.8,7.38);W.add(signM);
+  B(30.4,33.6,0,.92,5.3,6.3,"dark",true); // Medical desk (solid!)
+  B(26.2,28.4,0,.48,6.2,6.9,"steel",true); // Bench (solid!)
+
+  // === SOLID 3D SEARCHABLE CONTAINERS (CORRIDOR) ===
+  addContainer({
+    id:"c2_locker",type:"locker",x:6.8,z:-1.92,rot:0,w:1.05,h:1.85,d:.62,bodyColor:0x213545,doorHex:"#2a4457",stripeHex:"#ffb347",code:"KDR-01",
+    title:"Koridor Bakım Dolabı",desc:"Tambur halatları, eski kayışlar ve sökülmüş rulmanlar.",
+    items:["cable","wornbelt","bearing"]
+  });
+  addContainer({
+    id:"c2_panel",type:"locker",x:14.4,z:1.92,rot:Math.PI,w:.95,h:1.7,d:.58,bodyColor:0x1b3b3d,doorHex:"#225254",stripeHex:"#43e3ff",code:"PWR-07",
+    title:"Acil Güç Dolabı",desc:"Yedek güç hücresi ve hat ölçüm cihazları.",
+    items:["cell","multimeter"]
+  });
+  addContainer({
+    id:"c2_cap",type:"crate",x:10.0,z:-1.85,rot:0,w:1.1,h:.8,d:.72,crateHex:"#2a3b34",code:"CAP-30",
+    title:"Yedek Parça Sandığı",desc:"Elektrik bileşenleri, bakır tel ve yalıtım macunu.",
+    items:["cap","copper","sealant"]
+  });
+
+  // Alive NPCs in Crew Shelter
+  npcSelin=spawnNPC({spKey:"SELIN",glbName:"selin",label:"DR. SELİN ARAS · DOKTOR",tagColor:"#88e0ff",x:32.0,z:4.3,rot:Math.PI,suit:0xc6d3db,pants:0x22303c,skin:"#dfb299",hair:0x1a1d2b,female:true});
+  npcEmre=spawnNPC({spKey:"EMRE",glbName:"emre",label:"EMRE KAYA · TEKNİSYEN",tagColor:"#f0b76d",x:28.0,z:4.5,rot:Math.PI*.85,suit:0x5e4e3d,pants:0x22292e,skin:"#bf896a",hair:0x211a16,beard:true});
+  npcKerem=spawnNPC({spKey:"KEREM",glbName:"kerem",label:"KEREM ARSLAN · GÜVENLİK",tagColor:"#63d7bd",x:36.2,z:4.4,rot:-Math.PI*.85,suit:0x273c47,pants:0x172229,skin:"#c89274",hair:0x261f1b,beard:true,cap:true});
+
+  // Corridor clues & mechanisms
+  addIA(4.5,-1.5,"İncele: pompa odası zaman çizelgesi",async()=>{
+    collectClue("pump_stamp");
+    await say([
+      ["MARA","Bak işte! Kapatma emri basıldığı saniye ben pompa odasında arıza açmışım."],
+      ["PLAYER","Demek kartını kopyalamışlar... Delil panosunda (J) bunu kapatma kaydıyla yan yana koyabilirim."]
+    ]);
+  },2.1,()=>!foundClues.includes("pump_stamp"));
+
+  addIA(11.4,1.35,"Çalıştır: Enerji Dağıtım Panosu",panelCh2,2.2);
+  addIA(17.7,-.95,"Kur: Kaldırma Ünitesi",liftCh2,2.3);
+
+  addIA(26.5,0,"İncele: elle sabitlenmiş basınç vanası",async()=>{
+    collectClue("pressure_trace");
+    await say([
+      ["PLAYER","Mara, şuna bak — bu vana kendiliğinden bozulmamış, demir pimle kilitlenmiş."],
+      ["MARA","Biri içeriden çıkışı bilerek tıkamış. Yalnız değiliz."]
+    ]);
+  },2.2,()=>F.door&&!foundClues.includes("pressure_trace"));
+
+  // Shelter NPC Interactions
+  addIA(32.0,4.3,"Konuş: Dr. Selin Aras",async()=>{
+    if(!F.selinTalk){
+      F.selinTalk=1;
+      await say([
+        ["SELIN","Şükürler olsun, canlı birileri! Ben gemi doktoru Selin. Beni tahliye edilmiş göstermişler ama kimse filikalara binmedi."],
+        ["PLAYER","Üst güvertedeki yolcular nerede o zaman?"],
+        ["SELIN","Hepsini ikinci bir listeyle Alt Güverte-3'e indirdiler. BLACK CURRENT dedikleri şey, bu insanları sistemde 'tahliye edildi' diye gizlemekmiş."]
+      ]);
+      collectClue("med_note");
+      commandNPC(npcSelin,32.0,4.8,"work",0);
+      toast("Dr. Selin kayıt masasında sevk listelerini inceliyor.",2800);
+      checkCh2Goal();
+    }else await say([["SELIN","Emre'nin oksijen verilerine bak, aşağıdakiler hâlâ nefes alıyor."]]);
+  },2.8,()=>F.door);
+
+  addIA(28.0,4.5,"Konuş: Emre Kaya",async()=>{
+    if(!F.emreTalk){
+      F.emreTalk=1;
+      await say([
+        ["EMRE","Bizi aşağı, Alt Güverte-3'e indirmeye kalktılar. Ben servis tünelinden kaçıp buraya sığındım."],
+        ["MARA","Diğerleri hâlâ aşağıda mı Emre?"],
+        ["EMRE","Oksijen grafiğine bak — saatlerdir aşağıya tam kapasite hava basılıyor. Birileri orada hâlâ hayatta!"]
+      ]);
+      collectClue("oxygen_log");
+      commandNPC(npcEmre,26.6,5.0,"work",-Math.PI/2);
+      toast("Emre yaşam destek basınç vanalarını kontrol ediyor.",2800);
+      checkCh2Goal();
+    }else await say([["EMRE","Alt Güverte-3'e hava akışı hâlâ kesilmedi, yaşıyorlar."]]);
+  },2.8,()=>F.door);
+
+  addIA(36.2,4.4,"Konuş: Kerem Arslan",async()=>{
+    if(!F.keremTalk){
+      F.keremTalk=1;
+      await say([
+        ["KEREM","Güvenlik amiri Kerem. Kapılar kilitlenmeden hemen önce iki yöneticinin WARDEN konsoluna kart bastığını kendi gözümle gördüm."],
+        ["PLAYER","Kim olduklarını görebildin mi?"],
+        ["KEREM","Karanlıktı ama okuttukları kartın son dört hanesi ekranda kaldı: 7714. Kapı ağzını tutuyorum, siz doğu terminaline bakın."]
+      ]);
+      collectClue("security_witness");
+      commandNPC(npcKerem,36.6,2.2,"guard",-Math.PI*.75);
+      toast("Kerem sığınak girişinde nöbet pozisyonuna geçti.",2800);
+      checkCh2Goal();
+    }else await say([["KEREM","7714 nolu kartı unutmayın. Her şey onun üstüne kayıtlı."]]);
+  },2.8,()=>F.door);
+
+  addIA(39.8,0,"Oku: Ana Kontrol Terminali",term2,2.4,()=>F.door);
+
+  CTX.push({x:7,z:0,r:10,fn:async()=>{
+    await say([
+      ["MARA","Önümüzdeki basınç kapısı da kilitli. Yukarıdan aldığımız motorla ağırlığı tambura takacağız ama bir çelik halatla güç hücresi daha bulmamız lazım."],
+      ["PLAYER","Peki bu kapıya güç verince bütün koridor zifiri karanlık olmaz, değil mi?"],
+      ["MARA","Işıklar biraz düşer. Dolaplarda sağlam bir sigorta ya da kapasitör denk gelirse kaybı epey azaltırız, aklında olsun."]
+    ]);
+    checkCh2Goal();
+  }});
+}
+
+function checkCh2Goal(){
+  if(!F.door){
+    if(!F.liftOK){
+      obj("Dolaplardan Çelik Halat bul; Motor + Halat + Karşı Ağırlığı Kaldırma Ünitesi'ne tak");
+      setWP(17.7,1.7,-1.2,"KALDIRMA ÜNİTESİ");
+    }else{
+      obj("Acil Güç Dolabı'ndan Güç Hücresi al ve Enerji Panosu'nu çalıştır");
+      setWP(11.4,1.7,2.0,"ENERJİ PANOSU");
+    }
+    return;
+  }
+  if(!F.selinTalk){obj("Sığınaktaki Dr. Selin Aras ile konuş");setWP(32.0,2.0,4.3,"DR. SELİN ARAS");return}
+  if(!F.emreTalk){obj("Teknisyen Emre Kaya ile konuş");setWP(28.0,2.0,4.5,"EMRE KAYA");return}
+  if(!F.keremTalk){obj("Güvenlik Amiri Kerem Arslan ile konuş");setWP(36.2,2.0,4.4,"KEREM ARSLAN");return}
+  obj("Ana Kontrol Terminali'ni oku ve Delil Panosu'nda (J) çelişkileri çöz");
+  setWP(40.5,1.8,0,"KONTROL TERMİNALİ");
+}
+
+async function liftCh2(){
+  if(invHas("wornbelt")&&!invHas("cable")&&!F.k){
+    bark("MARA","O çatlak kayış ağır tamburda kaydırır! Bakım dolabındaki çelik halatı kullan.");
+    return;
+  }
+  const slots=[["motor","m"],["cable","k"],["weight","w"]];
+  let added=0;
+  for(const [id,k] of slots){
+    if(!F[k]&&invHas(id)){invDel(id);F[k]=1;LIFT[id].visible=true;added++;clank()}
+  }
+  if(F.m&&F.k&&F.w){
+    F.liftOK=1;tone(740,.22,"sine",.16);
+    toast("Kaldırma ünitesi hazır! Şimdi Enerji Panosu'na güç hücresini bağla.",4000);
+    bark("MARA","Tambur kilitlendi. Şimdi karşı duvardaki enerji panosuna git.");
+  }else{
+    const miss=slots.filter(x=>!F[x[1]]).map(x=>ITEMS[x[0]].name).join(", ");
+    toast("Eksik parça: "+miss,3800);
+  }
+  checkCh2Goal();
+}
+
+async function panelCh2(){
+  if(F.door){toast("Basınç kapısı zaten açık.");return}
+  // Optional Multimeter diagnostic readout!
+  if(invHas("multimeter")&&!F.meterRead){
+    F.meterRead=1;
+    tone(920,.1,"sine",.12);
+    const hasBonusNow=invHas("fuse")||invHas("cap");
+    await say([
+      ["SISTEM","MULTİMETRE ÖLÇÜMÜ: Pano hattı 240V aktif. Doğrudan bağlantıda güç düşüşü −%45; Yedek Sigorta veya Kapasitör takılırsa −%30."],
+      ["MARA",hasBonusNow?"İyi ki ölçtün — elindeki yedek parça devreyi kurtaracak!":"Yedek parça sandığında bir kapasitör varsa onu alırsan ışıkları kurtarırız."]
+    ]);
+  }
+  if(!F.liftOK){toast("Önce Kaldırma Ünitesi'ne Motor + Halat + Karşı Ağırlığı tak.",3800);return}
+  if(!invHas("cell")){toast("Güç Hücresi eksik! Koridordaki Acil Güç Dolabı'nı ara.",3800);return}
+
+  const hasBonus=invHas("fuse")||invHas("cap");
+  const cost=hasBonus?30:45;
+  const label=hasBonus
+    ? `Güç hücresini bağla (−${cost}% güç · Sigorta/Kapasitör ile dengeleme)`
+    : `Güç hücresini bağla (−${cost}% güç · havalandırma kısılır, ışıklar düşer)`;
+  const c=await pick([label,"Vazgeç"]);
+  if(c!==0)return;
+
+  invDel("cell");
+  if(invHas("cap"))invDel("cap");
+  else if(invHas("fuse"))invDel("fuse");
+
+  G.busy++;const p0=S.power;rumble(2.2,.4);tone(92,1.1,"sawtooth",.16);
+  await anim(1.8,k=>setPower(p0-cost*k));
+  G.dim=hasBonus?.68:.44;
+  $("sys").innerHTML=`Havalandırma: <b class="x">KISITLI</b><br>Aydınlatma: <b class="${hasBonus?"":"x"}">${hasBonus?"YEDEK HAT":"KISIK"}</b>`;
+  G.busy=Math.max(0,G.busy-1);
+
+  // Open heavy sliding pressure doors
+  F.door=1;G.busy++;cine={p:V(15.2,2.0,-1.3),l:V(20.4,1.8,0)};
+  rumble(3.6,.6);shake=.16;dLight.color.setHex(0xffb347);
+  await anim(3.6,k=>{
+    const e=ease(k);
+    dA.position.z=-2.28*e;dB.position.z=2.28*e;
+    LIFT.weight.position.y=.85+1.3*e;LIFT.cable.rotation.x=k*10;
+    shake=.12*(1-k);
+  });
+  dC.forEach(x=>x.on=false);shake=0;dLight.color.setHex(0x43e3ff);dLamp.material=MAT.cyan;
+  tone(660,.25,"sine",.18);await wait(.4);cine=null;G.busy=Math.max(0,G.busy-1);
+  bark("MARA","İşte bu! İçeride birileri var, gidip konuşalım.");
+  checkCh2Goal();
+}
+
+async function term2(){
+  if(!F.selinTalk||!F.emreTalk||!F.keremTalk){
+    toast("Terminale geçmeden önce Dr. Selin, Emre ve Kerem ile konuş.",4200);
+    checkCh2Goal();return;
+  }
+  cine={p:V(37.6,1.9,-2.2),l:V(40.8,1.5,0)};
+  await rec(["BLACK CURRENT PROTOKOLÜ // AKTİF","","TAHLİYE DURUMU: REDDEDİLDİ","BAŞLATAN YETKİ: KART #7714 (YÖNETİM)","HEDEF BÖLME: ALT GÜVERTE-3"]);
+  collectClue("warden_fragment");
+  cine=null;
+
+  musicTension=0.95;tone(65,1.8,"sawtooth",.26);G.dim=.32;shake=.18;
+  await say([
+    ["WARDEN","Yetkisiz yolcu tespit edildi. BLACK CURRENT karantinası yürürlükte. İtirazınız kayıt altına alınmayacaktır."],
+    ["MARA","Duydun mu?! WARDEN kontrolden çıkmamış — 7714 nolu kartla bunu birileri kasıtlı kilitlemiş!"],
+    ["PLAYER","Bu terminalde sadece komut görünüyor. Kimin yaptığını ve o gece ne döndüğünü nasıl öğreneceğiz?"],
+    ["MARA","Bir alt kattaki Elektronik Sistemler ve Kayıt Odası'na ineceğiz. Emre burada kapıyı ve hava hattını tutsun — Selin, Kerem, yürüyün!"]
+  ]);
+  shake=0;musicTension=0.3;
+  await enterElectronicsRoom(false);
+}
+
+/* ==================== LIVE 3D CCTV ENGINE (MASKED VILLAIN IN FRONT-MAN STYLE) ==================== */
+let cctvRT=null,cctvScene=null,cctvCam=null,cctvOverlayCanvas=null,cctvOverlayCtx=null,cctvOverlayTex=null;
+let cctvActive=false,cctvMode="off",cctvTime=0,cctvVillain=null,cctvConsoleMat=null,cctvRedLight=null,cctvCardMesh=null;
+let cctvStepFlags={};
+
+function buildMaskedVillain(){
+  const root=new THREE.Group();
+  const coatM=new THREE.MeshStandardMaterial({color:0x11151b,roughness:.78,metalness:.14});
+  const hoodM=new THREE.MeshStandardMaterial({color:0x0e1217,roughness:.85,metalness:.08,side:THREE.DoubleSide});
+  const gloveM=new THREE.MeshStandardMaterial({color:0x0a0d11,roughness:.45,metalness:.25});
+  // Front-Man style matte black angular faceted mask material
+  const maskM=new THREE.MeshStandardMaterial({color:0x181c22,roughness:.26,metalness:.62,flatShading:true});
+  const maskEdgeM=new THREE.MeshStandardMaterial({color:0x2b333d,roughness:.22,metalness:.75,flatShading:true});
+  const slitM=new THREE.MeshBasicMaterial({color:0x020406});
+
+  const upper=new THREE.Group();upper.position.y=0.98;root.add(upper);
+
+  // Dark long trench coat / cloak silhouette
+  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.24,.34,.72,12),coatM);
+  skirt.position.y=.62;root.add(skirt);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.26,.22,.60,14),coatM);
+  torso.scale.set(1.12,1,.70);torso.position.y=.40;upper.add(torso);
+  const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.28,14,10),coatM);
+  shoulders.scale.set(1.25,.48,.70);shoulders.position.y=.68;upper.add(shoulders);
+
+  // Head + Full Hood + Angular Geometric Black Mask (zero skin/hair visible!)
+  const headGrp=new THREE.Group();headGrp.position.set(0,.76,0);upper.add(headGrp);
+
+  // Inner black cowl/neck cover
+  const cowl=new THREE.Mesh(new THREE.CylinderGeometry(.095,.135,.22,12),hoodM);
+  cowl.position.y=.08;headGrp.add(cowl);
+
+  // Deep Hood enclosing back, top, and sides of head
+  const hoodBack=new THREE.Mesh(new THREE.SphereGeometry(.225,14,12,0,Math.PI*2,0,Math.PI*.78),hoodM);
+  hoodBack.scale.set(1.02,1.16,1.12);hoodBack.position.set(0,.22,-.035);headGrp.add(hoodBack);
+  // Forward hood cowl rim casting dramatic shadow around the mask
+  const hoodRim=new THREE.Mesh(new THREE.CylinderGeometry(.215,.225,.24,10,1,true,-Math.PI*.62,Math.PI*1.24),hoodM);
+  hoodRim.rotation.x=Math.PI/2;hoodRim.position.set(0,.23,.05);headGrp.add(hoodRim);
+  const hoodPeak=new THREE.Mesh(new THREE.ConeGeometry(.19,.18,5),hoodM);
+  hoodPeak.rotation.x=-Math.PI/2.2;hoodPeak.position.set(0,.39,.03);headGrp.add(hoodPeak);
+
+  // Front-Man style faceted geometric black mask (built from sharp low-poly planes)
+  const maskGrp=new THREE.Group();maskGrp.position.set(0,.21,.10);headGrp.add(maskGrp);
+
+  // Base faceted mask shell (low-segment dodeca/octahedral feel)
+  const faceGeo=new THREE.SphereGeometry(.148,6,5);
+  const pa=faceGeo.attributes.position;
+  for(let i=0;i<pa.count;i++){
+    let vx=pa.getX(i),vy=pa.getY(i),vz=pa.getZ(i);
+    vx*=0.86; vy*=1.16; vz*=0.62;
+    if(vy<0){const k=Math.min(1,-vy/.16); vx*=1-k*.32;}
+    if(vz>0){vz+=0.03*(1-Math.abs(vx)/.14);} // sharp central vertical ridge
+    pa.setXYZ(i,vx,vy,vz);
+  }
+  faceGeo.computeVertexNormals();
+  const maskBase=new THREE.Mesh(faceGeo,maskM);
+  maskGrp.add(maskBase);
+
+  // Angular geometric brow & cheekbone plates (catches cold green light like Front Man!)
+  const browL=new THREE.Mesh(new THREE.BoxGeometry(.095,.036,.032),maskEdgeM);
+  browL.position.set(-.048,.058,.082);browL.rotation.set(.18,.26,-.22);maskGrp.add(browL);
+  const browR=new THREE.Mesh(new THREE.BoxGeometry(.095,.036,.032),maskEdgeM);
+  browR.position.set(.048,.058,.082);browR.rotation.set(.18,-.26,.22);maskGrp.add(browR);
+
+  const cheekL=new THREE.Mesh(new THREE.BoxGeometry(.082,.075,.028),maskEdgeM);
+  cheekL.position.set(-.064,-.025,.068);cheekL.rotation.set(-.12,.45,.18);maskGrp.add(cheekL);
+  const cheekR=new THREE.Mesh(new THREE.BoxGeometry(.082,.075,.028),maskEdgeM);
+  cheekR.position.set(.064,-.025,.068);cheekR.rotation.set(-.12,-.45,-.18);maskGrp.add(cheekR);
+
+  // Sharp vertical nose bridge & faceted chin wedge
+  const noseRidge=new THREE.Mesh(new THREE.ConeGeometry(.026,.11,4),maskEdgeM);
+  noseRidge.position.set(0,.01,.095);noseRidge.rotation.y=Math.PI/4;maskGrp.add(noseRidge);
+  const chinPlate=new THREE.Mesh(new THREE.ConeGeometry(.058,.09,4),maskM);
+  chinPlate.rotation.set(Math.PI,Math.PI/4,0);chinPlate.position.set(0,-.115,.068);maskGrp.add(chinPlate);
+
+  // Dark narrow geometric eye slits (cold & expressionless)
+  const eyeL=new THREE.Mesh(new THREE.BoxGeometry(.052,.015,.02),slitM);
+  eyeL.position.set(-.048,.028,.092);eyeL.rotation.z=-.14;maskGrp.add(eyeL);
+  const eyeR=new THREE.Mesh(new THREE.BoxGeometry(.052,.015,.02),slitM);
+  eyeR.position.set(.048,.028,.092);eyeR.rotation.z=.14;maskGrp.add(eyeR);
+
+  // Jointed Legs
+  function vLeg(sx){
+    const lg=new THREE.Group();lg.position.set(sx,.96,0);root.add(lg);
+    const l1=new THREE.Mesh(new THREE.CylinderGeometry(.085,.068,.88,10),gloveM);l1.position.y=-.44;lg.add(l1);
+    const bt=new THREE.Mesh(new THREE.BoxGeometry(.13,.11,.26),gloveM);bt.position.set(0,-.90,.04);lg.add(bt);
+    return lg;
+  }
+  // Jointed Arms (right hand holds the swiped access card)
+  function vArm(sx,isRight){
+    const ag=new THREE.Group();ag.position.set(sx,.62,0);upper.add(ag);
+    const ua=new THREE.Mesh(new THREE.CylinderGeometry(.07,.058,.32,10),coatM);ua.position.y=-.16;ag.add(ua);
+    const el=new THREE.Group();el.position.y=-.31;ag.add(el);
+    const fa=new THREE.Mesh(new THREE.CylinderGeometry(.056,.048,.28,10),coatM);fa.position.y=-.14;el.add(fa);
+    const hd=new THREE.Mesh(new THREE.SphereGeometry(.048,8,8),gloveM);hd.position.y=-.30;el.add(hd);
+    if(isRight){
+      cctvCardMesh=new THREE.Mesh(new THREE.BoxGeometry(.09,.06,.008),new THREE.MeshBasicMaterial({color:0xffb347}));
+      cctvCardMesh.position.set(0,-.32,.05);cctvCardMesh.visible=false;el.add(cctvCardMesh);
+    }
+    ag.userData.elbow=el;
+    return ag;
+  }
+  const ll=vLeg(-.12),lr=vLeg(.12),al=vArm(-.32,false),ar=vArm(.32,true);
+  root.userData={upper,headGrp,ll,lr,al,ar};
+  return root;
+}
+
+function initCCTVSystem(){
+  if(cctvRT)return;
+  cctvRT=new THREE.WebGLRenderTarget(640,360);
+  cctvScene=new THREE.Scene();
+  cctvScene.background=new THREE.Color(0x030c08);
+  cctvScene.fog=new THREE.FogExp2(0x04120b,.075);
+
+  // High security-camera angle looking down at the WARDEN Core Console
+  cctvCam=new THREE.PerspectiveCamera(46,640/360,.1,40);
+  cctvCam.position.set(2.45,2.55,3.35);
+  cctvCam.lookAt(0,1.25,-.2);
+
+  // Cold night-vision + console lighting
+  cctvScene.add(new THREE.HemisphereLight(0x88e8b0,0x0c1f16,.75));
+  const rim=new THREE.DirectionalLight(0xc8ffe0,1.25);rim.position.set(2.2,3.6,3.2);cctvScene.add(rim);
+  const backRim=new THREE.PointLight(0x33cc88,1.5,10);backRim.position.set(-1.5,2.4,-2.2);cctvScene.add(backRim);
+  cctvRedLight=new THREE.PointLight(0xff2e44,0.3,9);cctvRedLight.position.set(0,2.3,-.9);cctvScene.add(cctvRedLight);
+
+  // Core room walls & floor
+  const cWall=new THREE.MeshStandardMaterial({color:0x22302a,roughness:.72,metalness:.45});
+  const cFloor=new THREE.MeshStandardMaterial({color:0x17211d,roughness:.65,metalness:.5});
+  const fl=new THREE.Mesh(new THREE.BoxGeometry(10,.2,10),cFloor);fl.position.y=-.1;cctvScene.add(fl);
+  const bw=new THREE.Mesh(new THREE.BoxGeometry(10,4.5,.25),cWall);bw.position.set(0,2.2,-2.2);cctvScene.add(bw);
+  const lw=new THREE.Mesh(new THREE.BoxGeometry(.25,4.5,10),cWall);lw.position.set(-3.4,2.2,0);cctvScene.add(lw);
+  const rw=new THREE.Mesh(new THREE.BoxGeometry(.25,4.5,10),cWall);rw.position.set(3.4,2.2,0);cctvScene.add(rw);
+
+  // Server racks in background of CCTV room
+  for(const sx of [-2.4,2.2]){
+    const rk=new THREE.Mesh(new THREE.BoxGeometry(1.1,3.2,.8),new THREE.MeshStandardMaterial({color:0x121a17,roughness:.6,metalness:.6}));
+    rk.position.set(sx,1.6,-1.65);cctvScene.add(rk);
+    for(let k=0;k<6;k++){
+      const led=new THREE.Mesh(new THREE.BoxGeometry(.65,.04,.04),new THREE.MeshBasicMaterial({color:k%2?0x43e3ff:0x3ee089}));
+      led.position.set(sx,.6+k*.42,-1.24);cctvScene.add(led);
+    }
+  }
+
+  // WARDEN Core Console in center-back
+  const desk=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.15,.9),new THREE.MeshStandardMaterial({color:0x18221e,roughness:.6,metalness:.55}));
+  desk.position.set(0,.575,-1.15);cctvScene.add(desk);
+  cctvConsoleMat=new THREE.MeshBasicMaterial({color:0x3ee089});
+  const scr=new THREE.Mesh(new THREE.BoxGeometry(1.55,.68,.06),cctvConsoleMat);
+  scr.position.set(0,1.52,-1.35);scr.rotation.x=-.12;cctvScene.add(scr);
+  // Card reader pad on console
+  const reader=new THREE.Mesh(new THREE.BoxGeometry(.28,.08,.24),new THREE.MeshStandardMaterial({color:0x2b3b34,roughness:.4,metalness:.7}));
+  reader.position.set(.52,1.18,-.82);cctvScene.add(reader);
+
+  cctvVillain=buildMaskedVillain();
+  cctvVillain.position.set(-2.9,0,-.1);
+  cctvScene.add(cctvVillain);
+
+  // Transparent HUD / Static Overlay Canvas for the 3D TV screen
+  cctvOverlayCanvas=document.createElement("canvas");
+  cctvOverlayCanvas.width=640;cctvOverlayCanvas.height=360;
+  cctvOverlayCtx=cctvOverlayCanvas.getContext("2d");
+  cctvOverlayTex=new THREE.CanvasTexture(cctvOverlayCanvas);
+  cctvOverlayTex.encoding=THREE.sRGBEncoding;
+}
+
+function drawCCTVOverlay(mode,t,sec,caption){
+  const g=cctvOverlayCtx,w=640,h=360;
+  g.clearRect(0,0,w,h);
+
+  if(mode==="off"){
+    g.fillStyle="#040c12";g.fillRect(0,0,w,h);
+    g.strokeStyle="rgba(67,227,255,.35)";g.lineWidth=2;g.strokeRect(18,18,w-36,h-36);
+    g.fillStyle="#5ca4b8";g.font="bold 22px Consolas,monospace";g.textAlign="center";
+    g.fillText("M/S KESTREL-9 // GÜVENLİK MONİTÖRÜ",w/2,h/2-18);
+    g.fillStyle="#ffb347";g.font="16px Consolas,monospace";
+    g.fillText("ANA DİSK BOŞ — YEDEK KAYIT MODÜLÜ (B-02) BEKLENİYOR",w/2,h/2+18);
+    cctvOverlayTex.needsUpdate=true;
+    return;
+  }
+
+  if(mode==="static"||mode==="recover"||mode==="lost"){
+    g.fillStyle=mode==="recover"?"rgba(3,16,12,.86)":"rgba(5,12,10,.92)";
+    g.fillRect(0,0,w,h);
+    // Animated static snow bars
+    for(let i=0;i<260;i++){
+      const v=60+Math.floor(Math.random()*160);
+      g.fillStyle=`rgba(${v},${Math.min(255,v+40)},${v},${mode==="recover"?.32:.52})`;
+      g.fillRect(Math.random()*w,Math.random()*h,8+Math.random()*75,2+Math.random()*3);
+    }
+    // Horizontal rolling glitch band
+    const gy=(t*170)%h;
+    g.fillStyle="rgba(120,255,190,.16)";g.fillRect(0,gy,w,26);
+
+    g.textAlign="center";
+    if(mode==="static"){
+      g.fillStyle="#ffb347";g.font="bold 22px Consolas,monospace";
+      g.fillText("PARAZİT // B-02 KARTUŞU OKUNUYOR...",w/2,h/2-6);
+      g.fillStyle="#89aebc";g.font="14px Consolas,monospace";
+      g.fillText("KAYIT ŞİFRELİ — SİNYAL ARANIYOR",w/2,h/2+22);
+    }else if(mode==="recover"){
+      const pct=Math.min(99,Math.floor((cctvTime/2.5)*100));
+      g.fillStyle="#43e3ff";g.font="bold 22px Consolas,monospace";
+      g.fillText("YEDEK BELLEK KURTARILIYOR... "+pct+"%",w/2,h/2-22);
+      g.strokeStyle="#43e3ff";g.lineWidth=2;g.strokeRect(w/2-150,h/2-4,300,18);
+      g.fillStyle="#3ee089";g.fillRect(w/2-146,h/2,Math.max(8,2.92*pct),10);
+      g.fillStyle="#a8f0c8";g.font="14px Consolas,monospace";
+      g.fillText("CAM-04 // 02:14:04 VERİ BLOĞU YAKALANDI",w/2,h/2+42);
+    }else{
+      g.fillStyle="#ff4757";g.font="bold 26px Consolas,monospace";
+      g.fillText("SİNYAL KESİLDİ // CAM-04",w/2,h/2-8);
+      g.fillStyle="#dceff5";g.font="15px Consolas,monospace";
+      g.fillText("2049-11-14 · 02:14:22 — MANUEL MÜDAHALE",w/2,h/2+24);
+    }
+    cctvOverlayTex.needsUpdate=true;
+    return;
+  }
+
+  // LIVE PLAYBACK OVERLAY (transparent over live 3D render target!)
+  // Subtle green CCTV vignette & scanlines
+  g.fillStyle="rgba(0,18,10,.14)";
+  for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1.5);
+  // Subtle grain noise
+  for(let i=0;i<60;i++){
+    g.fillStyle="rgba(180,255,210,.12)";
+    g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*14,1.5);
+  }
+  // Corner framing brackets
+  g.strokeStyle="rgba(130,255,180,.75)";g.lineWidth=2.5;
+  const br=[[20,20,1,1],[w-20,20,-1,1],[20,h-20,1,-1],[w-20,h-20,-1,-1]];
+  br.forEach(([x,y,dx,dy])=>{
+    g.beginPath();g.moveTo(x,y+dy*24);g.lineTo(x,y);g.lineTo(x+dx*24,y);g.stroke();
+  });
+
+  // Blinking REC dot & camera label
+  if(Math.floor(t*2.4)%2===0){
+    g.fillStyle="#ff3b4a";g.beginPath();g.arc(42,40,6,0,7);g.fill();
+  }
+  g.fillStyle="#d8ffe6";g.font="bold 16px Consolas,monospace";g.textAlign="left";
+  g.fillText("REC  CAM-04 // WARDEN ÇEKİRDEK KONSOL",56,46);
+
+  // Live ticking timestamp starting at 02:14:04
+  const ss=String(4+Math.min(18,Math.floor(sec))).padStart(2,"0");
+  g.textAlign="right";
+  g.fillText("2049-11-14  02:14:"+ss,w-32,46);
+
+  // Bottom event caption bar inside CCTV feed
+  if(caption){
+    g.fillStyle="rgba(4,16,12,.82)";g.fillRect(36,h-58,w-72,32);
+    g.strokeStyle="rgba(255,179,71,.7)";g.lineWidth=1.5;g.strokeRect(36,h-58,w-72,32);
+    g.fillStyle="#ffcf75";g.font="bold 15px Consolas,monospace";g.textAlign="center";
+    g.fillText(caption,w/2,h-37);
+  }
+  cctvOverlayTex.needsUpdate=true;
+}
+
+function updateCCTV(dt,t){
+  if(!cctvActive)return;
+  if(cctvMode==="off"||cctvMode==="static"||cctvMode==="lost"){
+    drawCCTVOverlay(cctvMode,t,0,"");
+    return;
+  }
+  if(cctvMode==="recover"){
+    cctvTime+=dt;
+    drawCCTVOverlay("recover",t,cctvTime,"");
+    return;
+  }
+  // cctvMode === "play" (18.5s choreographed 3D masked villain sequence!)
+  cctvTime+=dt;
+  const s=cctvTime;
+  const v=cctvVillain,u=v.userData;
+  let caption="";
+
+  // Reset pose defaults
+  u.ll.rotation.x=0;u.lr.rotation.x=0;
+  u.al.rotation.x=0;u.ar.rotation.x=0;
+  u.al.userData.elbow.rotation.x=-.15;u.ar.userData.elbow.rotation.x=-.15;
+  u.headGrp.rotation.set(0,0,0);
+  cctvCardMesh.visible=false;
+
+  if(s<3.6){
+    // Phase 1: Walks calmly from shadows to the WARDEN console
+    const k=cl(s/3.6,0,1),e=ease(k);
+    v.position.set(-2.7+e*2.7,0,-.15-e*.18);
+    v.rotation.y=Math.PI/2+e*(Math.PI/2);
+    const wA=Math.sin(s*6.2)*.55*(1-k*.2);
+    u.ll.rotation.x=wA;u.lr.rotation.x=-wA;
+    u.al.rotation.x=-wA*.5;u.ar.rotation.x=wA*.5;
+    cctvCam.position.set(2.35,2.45,3.15);
+    cctvCam.lookAt(0,1.35,-.35);
+    cctvConsoleMat.color.setHex(0x3ee089);
+    cctvRedLight.intensity=0.25;
+  }else if(s<7.6){
+    // Phase 2: Swipes Mara's cloned amber card on the console
+    v.position.set(0,0,-.33);v.rotation.y=Math.PI;
+    const local=s-3.6;
+    const reach=Math.sin(cl(local/2.6,0,1)*Math.PI);
+    u.ar.rotation.x=-.95*reach;u.ar.userData.elbow.rotation.x=-.35*reach;
+    cctvCardMesh.visible=reach>.15;
+    cctvCardMesh.material.color.setHex(0xffb347);
+    if(local>1.35&&!cctvStepFlags.card1){
+      cctvStepFlags.card1=1;
+      tone(840,.08,"square",.12,0);tone(620,.14,"square",.12,.11);rumble(.5,.28);
+    }
+    if(local>1.35){
+      cctvConsoleMat.color.setHex(0xffb347);
+      cctvRedLight.intensity=1.1;
+      caption="[KART OKUTULDU: M. VOSS — ALT GÜVERTE KİLİDİ AKTİF]";
+    }
+    cctvCam.position.set(2.05,2.30,2.75);
+    cctvCam.lookAt(0,1.40,-.55);
+  }else if(s<11.6){
+    // Phase 3: Swipes Executive Card #7714 to silence evacuation siren
+    v.position.set(0,0,-.33);v.rotation.y=Math.PI;
+    const local=s-7.6;
+    const reach=Math.sin(cl(local/2.6,0,1)*Math.PI);
+    u.ar.rotation.x=-.98*reach;u.ar.userData.elbow.rotation.x=-.38*reach;
+    cctvCardMesh.visible=reach>.15;
+    cctvCardMesh.material.color.setHex(0x43e3ff);
+    if(local>1.35&&!cctvStepFlags.card2){
+      cctvStepFlags.card2=1;
+      tone(520,.10,"sawtooth",.13,0);tone(220,.32,"sawtooth",.15,.14);
+    }
+    if(local>1.35){
+      cctvConsoleMat.color.setHex(0xff3b4a);
+      cctvRedLight.intensity=2.1;
+      caption="[YETKİ #7714 — TAHLİYE SİRENİ İPTAL EDİLDİ]";
+    }
+    cctvCam.position.set(1.95,2.25,2.65);
+    cctvCam.lookAt(0,1.42,-.55);
+  }else if(s<14.2){
+    // Phase 4: Turns to leave, then spots the blinking CCTV camera and slowly locks eyes onto lens!
+    const local=s-11.6,k=cl(local/2.6,0,1);
+    v.position.set(0,0,-.33);
+    // Rotate smoothly toward camera (which is at +x, +z)
+    const camYaw=Math.atan2(cctvCam.position.x-v.position.x,cctvCam.position.z-v.position.z);
+    v.rotation.y=Math.PI+(camYaw-Math.PI)*ease(k);
+    u.headGrp.rotation.x=-.22*ease(k); // Tilts hooded black mask up toward the camera
+    if(local>.8&&!cctvStepFlags.spot){
+      cctvStepFlags.spot=1;
+      tone(68,2.2,"sawtooth",.16);
+    }
+    cctvRedLight.intensity=1.6+.5*Math.sin(t*10);
+    cctvCam.position.set(1.95,2.20,2.55);
+    cctvCam.lookAt(0,1.62,-.25);
+  }else if(s<17.7){
+    // Phase 5: Walks straight up to the CCTV camera — black geometric mask fills frame, hand reaches for lens!
+    const local=s-14.2,k=cl(local/3.5,0,1),e=ease(k);
+    const sx=0,sz=-.33,tx=1.22,tz=1.62;
+    v.position.set(sx+(tx-sx)*e,0,sz+(tz-sz)*e);
+    v.rotation.y=Math.atan2(cctvCam.position.x-v.position.x,cctvCam.position.z-v.position.z);
+    const wA=Math.sin(local*5.4)*.45*(1-k*.55);
+    u.ll.rotation.x=wA;u.lr.rotation.x=-wA;
+    // Raise gloved hand straight toward camera lens at the end
+    const reachK=cl((local-1.9)/1.4,0,1);
+    u.ar.rotation.x=-1.45*ease(reachK);
+    u.ar.userData.elbow.rotation.x=-.12;
+    u.headGrp.rotation.x=-.26;
+    // Camera zooms tighter onto the sharp faceted black mask!
+    cctvCam.position.set(1.85-e*.18,2.08-e*.14,2.45-e*.22);
+    cctvCam.lookAt(v.position.x,1.72,v.position.z+.12);
+    if(reachK>.4)caption="[UYARI: KAMERA LENSİ ENGELLENİYOR]";
+  }else{
+    // Signal cut!
+    if(!cctvStepFlags.cut){
+      cctvStepFlags.cut=1;
+      radioStatic(.85,.24);tone(52,.45,"sawtooth",.18);
+    }
+    cctvMode="lost";
+    drawCCTVOverlay("lost",t,18,"");
+    return;
+  }
+
+  drawCCTVOverlay("play",t,s,caption);
+}
+
+/* ==================== CHAPTER 2B: ALT GÜVERTE — ELEKTRONİK SİSTEMLER & KAYIT ODASI ==================== */
+let tvScreenMesh=null,tvOverlayMesh=null;
+
+function build2B(){
+  resetWorld();
+  initCCTVSystem();
+  cctvActive=true;cctvMode="off";cctvTime=0;cctvStepFlags={};
+  musicTension=0.25;ceil=4.8;sc.fog.density=.028;
+
+  // Room shell: x: 0..22, z: -7..7, y: 0..4.8
+  B(0,22,-.5,0,-7,7,"floor",false);
+  B(0,22,4.8,5.3,-7.4,7.4,"dark",false);
+  B(0,22,0,4.8,-7.4,-7,"wall");
+  B(0,22,0,4.8,7,7.4,"wall");
+  B(-.5,0,0,4.8,-7.4,7.4,"wall");
+  B(22,22.5,0,4.8,-7.4,7.4,"wall");
+
+  // West entry hatch behind player
+  const hatch=B(0,.28,0,3.2,-1.6,1.6,"steel",false);
+  addHazardStripe(1.1,-1.8,3.6,"z");
+
+  // Illuminated floor cable ducts leading to the big TV wall
+  for(const dz of [-2.4,2.4]){
+    const duct=new THREE.Mesh(new THREE.BoxGeometry(17,.025,.28),new THREE.MeshBasicMaterial({color:0x1b5c72}));
+    duct.position.set(10.5,.015,dz);W.add(duct);
+  }
+  for(let x=4;x<=18;x+=4.5){
+    addPipe(V(x,4.45,-6.8),V(x,4.45,6.8),.08);
+  }
+
+  // Tall Blinking Server Racks (North & South rows — solid!)
+  const rackPositions=[
+    [5.2,-5.8],[8.0,-5.8],[12.8,-5.8],
+    [5.2,5.8],[8.0,5.8],[14.2,5.8]
+  ];
+  rackPositions.forEach(([rx,rz],idx)=>{
+    B(rx-.75,rx+.75,0,3.1,rz-.55,rz+.55,"dark",true);
+    const faceZ=rz<0?rz+.57:rz-.57;
+    for(let k=0;k<6;k++){
+      const col=k===5?"amber":((k+idx)%3===0?"green":"cyan");
+      const bar=new THREE.Mesh(new THREE.BoxGeometry(.95,.05,.03),MAT[col]);
+      bar.position.set(rx,.55+k*.42,faceZ);W.add(bar);
+    }
+  });
+
+  // North & South Research Consoles (where Selin & Kerem work!)
+  B(9.6,11.6,0,1.1,-6.7,-5.5,"dark",true);
+  const sScr=new THREE.Mesh(new THREE.BoxGeometry(1.4,.65,.06),MAT.cyan);sScr.position.set(10.6,1.52,-6.1);W.add(sScr);
+
+  B(10.2,12.2,0,1.1,5.5,6.7,"dark",true);
+  const kScr=new THREE.Mesh(new THREE.BoxGeometry(1.4,.65,.06),MAT.amber);kScr.position.set(11.2,1.52,6.1);W.add(kScr);
+
+  // Room header sign
+  const signC=makeTex(512,96,(g,w,h)=>{
+    g.fillStyle="#061420";g.fillRect(0,0,w,h);g.strokeStyle="#43e3ff";g.lineWidth=6;g.strokeRect(5,5,w-10,h-10);
+    g.fillStyle="#eef9fc";g.font="bold 30px Bahnschrift,Arial";g.textAlign="center";g.fillText("ELEKTRONİK SİSTEMLER & KAYIT ODASI",w/2,44);
+    g.fillStyle="#ffb347";g.font="18px Consolas,monospace";g.fillText("ALT GÜVERTE // MERKEZİ GÜVENLİK MONİTÖRÜ",w/2,76);
+  },false);
+  const signM=new THREE.Mesh(new THREE.PlaneGeometry(5.6,1.05),new THREE.MeshBasicMaterial({map:signC}));
+  signM.position.set(21.45,4.18,0);signM.rotation.y=-Math.PI/2;W.add(signM);
+
+  // CENTERPIECE: LARGE 16:9 SECURITY TV WALL + CONTROL DESK (East wall!)
+  // Heavy TV frame housing
+  B(21.1,21.85,.95,3.85,-2.65,2.65,"dark",true);
+  // Live 3D RenderTarget TV screen surface (faces -X into the room)
+  tvScreenMesh=new THREE.Mesh(
+    new THREE.PlaneGeometry(4.8,2.7),
+    new THREE.MeshBasicMaterial({map:cctvRT.texture,color:0x9affbe})
+  );
+  tvScreenMesh.position.set(21.06,2.40,0);
+  tvScreenMesh.rotation.y=-Math.PI/2;
+  W.add(tvScreenMesh);
+
+  // Transparent animated scanline/HUD/static overlay plane right in front of TV
+  tvOverlayMesh=new THREE.Mesh(
+    new THREE.PlaneGeometry(4.8,2.7),
+    new THREE.MeshBasicMaterial({map:cctvOverlayTex,transparent:true})
+  );
+  tvOverlayMesh.position.set(21.03,2.40,0);
+  tvOverlayMesh.rotation.y=-Math.PI/2;
+  W.add(tvOverlayMesh);
+
+  // Control console desk beneath the TV (solid!)
+  B(19.0,20.5,0,1.0,-2.2,2.2,"dark",true);
+  const kb=new THREE.Mesh(new THREE.BoxGeometry(.42,.04,1.6),new THREE.MeshStandardMaterial({color:0x273a47,roughness:.5}));
+  kb.position.set(19.55,1.03,0);W.add(kb);
+  const ledStrip=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,3.8),MAT.cyan);
+  ledStrip.position.set(19.0,1.01,0);W.add(ledStrip);
+
+  // Lighting
+  L(0x43e3ff,1.3,5,4.1,0,15,0);
+  L(0x52c4e0,1.2,12,4.1,-3.5,14,1);
+  L(0xffb347,1.0,12,4.1,3.5,14,0);
+  L(0x66e6ff,1.5,18.2,3.8,0,15,0);
+  shaft(8,0,4.6);shaft(16,0,4.6);
+
+  // === SOLID SEARCHABLE ELECTRONICS CABINETS ===
+  addContainer({
+    id:"c2b_srv",type:"locker",x:15.4,z:-6.45,rot:0,w:1.15,h:1.95,d:.68,bodyColor:0x1b303d,doorHex:"#233f50",stripeHex:"#43e3ff",code:"SRV-01",
+    title:"Kuzey Sunucu Dolabı",desc:"Eski donanım parçaları ve bakım kabloları.",
+    items:["pcb","copper"]
+  });
+  addContainer({
+    id:"c2b_arch",type:"locker",x:16.8,z:6.45,rot:Math.PI,w:1.2,h:1.95,d:.68,bodyColor:0x38281c,doorHex:"#4d3522",stripeHex:"#ffb347",code:"REC-B02",
+    title:"Güvenlik Arşiv Dolabı",desc:"Kamera yedekleme kartuşları ve sensör kutuları.",
+    items:["backup_drive","sensor"],
+    onTake:id=>{if(id==="backup_drive"){toast("Yedek Kayıt Modülü (B-02) alındı! Büyük TV konsoluna götür.",3800);check2BGoal()}}
+  });
+  addContainer({
+    id:"c2b_tool",type:"crate",x:3.2,z:-5.7,rot:0,w:1.25,h:.85,d:.8,crateHex:"#273633",code:"ELK-04",
+    title:"Elektronik Bakım Sandığı",desc:"Ölçüm aletleri ve yedek hat sigortaları.",
+    items:["multimeter","fuse"]
+  });
+
+  // === TEAMMATES IN THE ELECTRONICS ROOM (Player + Mara + Dr. Selin + Kerem) ===
+  npcSelin=spawnNPC({spKey:"SELIN",glbName:"selin",label:"DR. SELİN ARAS · DOKTOR",tagColor:"#88e0ff",x:4.4,z:-1.6,rot:Math.PI/2,suit:0xc6d3db,pants:0x22303c,skin:"#dfb299",hair:0x1a1d2b,female:true});
+  npcKerem=spawnNPC({spKey:"KEREM",glbName:"kerem",label:"KEREM ARSLAN · GÜVENLİK",tagColor:"#63d7bd",x:4.6,z:1.5,rot:Math.PI/2,suit:0x273c47,pants:0x172229,skin:"#c89274",hair:0x261f1b,beard:true,cap:true});
+
+  // Interactions with teammates & TV console
+  addIA(10.6,-4.6,"Konuş: Dr. Selin Aras",async()=>{
+    F.selin2B=1;
+    await say([
+      ["SELIN","Bütün yolcu sevk kayıtlarını şifrelemişler ama sunucu saati 02:14'te dışarıdan sıfırlanmış."],
+      ["SELIN","Ana sistemde görüntü kalmamış. Yedek kaset ya da kayıt kartuşu güneydeki arşiv dolabında duruyor olabilir."]
+    ]);
+    check2BGoal();
+  },2.7,()=>!F.cctvDone);
+
+  addIA(11.2,4.6,"Konuş: Kerem Arslan",async()=>{
+    F.kerem2B=1;
+    await say([
+      ["KEREM","Kamera ana hattı kesik ama çekirdek konsolunun üstündeki 4 numaralı kamera ayrı bir yedek kartuşa yazıyordu."],
+      ["KEREM","Güney duvarındaki 'REC-B02' etiketli dolaba bir bak — o kartuş oradaysa kimin yaptığını kendi gözümüzle görürüz."]
+    ]);
+    check2BGoal();
+  },2.7,()=>!F.cctvDone);
+
+  addIA(18.2,0,"Kullan: Ana Güvenlik Monitörü (TV)",runTVSequence,2.7,()=>true);
+
+  drawCCTVOverlay("off",0,0,"");
+}
+
+function check2BGoal(){
+  if(F.cctvDone){
+    obj("Kaydı tekrar izlemek için TV'ye yaklaş veya Delil Panosu'nu (J) aç");
+    setWP(19.5,2.4,0,"GÜVENLİK MONİTÖRÜ");
+    return;
+  }
+  if(invHas("backup_drive")){
+    obj("Yedek Kayıt Modülü (B-02) bulundu! Büyük TV konsolunda Mara'ya ver");
+    setWP(19.5,2.4,0,"ANA TV MONİTÖRÜ");
+  }else{
+    obj("Elektronik Sistemler Odası'nı araştır; ekipten bilgi al ve B-02 yedek kayıt kartuşunu bul");
+    setWP(16.8,1.7,6.2,"ARŞİV & SUNUCU DOLAPLARI");
+  }
+}
+
+async function enterElectronicsRoom(directTest=false){
+  initAudio();
+  A=[];nx=null;pk=null;G.busy=0;G.paused=false;G.ch=2;G.mode="play";G.f={elecRoom:1};F=G.f;G.dim=1;cine=null;shake=0;
+  syncMusicVolume();
+  only(null);$("dlg").classList.remove("on");$("rec").classList.remove("on");
+  await fade(1,450);
+
+  if(directTest){
+    // Populate realistic prior clues so the Evidence Board is meaningful in direct presentation jump!
+    foundClues=["log_maintenance","pump_stamp","camera_gap","shift_audio","med_note","oxygen_log","security_witness","warden_fragment"];
+    solvedMatches=[];
+    G.inv=["multimeter"];
+    S.power=70;
+  }else{
+    const keep=G.inv.filter(x=>x==="multimeter"||x==="fuse");
+    G.inv=keep;
+  }
+  $("evCnt").textContent=foundClues.length;
+  updInv();setPower(S.power||70);setMara();
+  $("sys").innerHTML='Havalandırma: <b class="x">KISITLI</b><br>Sistem: <b>YEDEK HAT</b>';
+  $("hud").classList.add("on");
+  $("sec").textContent="BÖLÜM 02B · ELEKTRONİK SİSTEMLER & KAYIT ODASI";
+
+  build2B();
+  P.set(2.4,0,0);yaw=-Math.PI/2;pf=Math.PI/2;pitch=.24;
+  MA.position.set(3.8,0,-.4);MA.rotation.y=Math.PI/2;MA.visible=true;MS.mode="idle";
+  PL.position.copy(P);PL.visible=true;
+  G.chk=check2BGoal;
+
+  await fade(0,350);
+  await banner("BÖLÜM 02 · ALT KAT","ELEKTRONİK SİSTEMLER & KAYIT ODASI");
+
+  await say([
+    ["MARA","İşte burası — geminin elektronik sistem ve kayıt bölmesi. Emre yukarıda kapıyı kolluyor."],
+    ["MARA","Herkes dağılsın. Ana sunucuyu temizlemiş olsalar bile bu gece ne olduğunu gösteren bir kayıt parçası mutlaka kalmıştır."],
+    ["SELIN","Ben kuzeydeki veri konsoluna geçiyorum, sevk kayıtlarının kopyasına bakacağım."],
+    ["KEREM","Ben de güneydeki güvenlik hattını kontrol ediyorum. Bir şey bulursanız seslenin."]
+  ]);
+
+  // All 3 teammates actively walk to their investigation posts!
+  MS.mode="go";MS.tx=18.2;MS.tz=-2.35;
+  commandNPC(npcSelin,10.6,-4.75,"work",Math.PI);
+  commandNPC(npcKerem,11.2,4.75,"work",0);
+  toast("Ekip elektronik konsollara dağıldı — dolapları ve kayıtları araştır.",3600);
+  check2BGoal();
+}
+
+async function runTVSequence(){
+  if(F.cctvDone){
+    const ch=await pick(["02:14 CCTV kaydını tekrar izle","Delil Panosu'nu aç ve Demo'yu tamamla","Vazgeç"]);
+    if(ch===0){
+      await playMaskedCCTVClip();
+    }else if(ch===1){
+      await openEvidence();
+      await complete(2);
+    }
+    return;
+  }
+
+  if(!invHas("backup_drive")){
+    await say([
+      ["MARA","Büyük ekranı açtım ama ana disk bomboş — her şeyi silmişler."],
+      ["MARA","Kerem'le Selin'in baktığı tarafa ve arşiv dolaplarına göz at; 'B-02' etiketli yedek kayıt kartuşu buralarda olmalı."]
+    ]);
+    check2BGoal();
+    return;
+  }
+
+  // Player plugs in Backup Drive B-02!
+  invDel("backup_drive");
+  clank();
+  cctvMode="static";
+  radioStatic(.42,.12);
+
+  // Gather Selin, Kerem, and Mara around the big TV monitor!
+  MS.mode="go";MS.tx=18.2;MS.tz=-2.35;
+  commandNPC(npcSelin,16.8,-1.85,"idle",Math.PI/2);
+  commandNPC(npcKerem,16.8,1.85,"idle",Math.PI/2);
+  P.set(16.0,0,0.1);pf=Math.PI/2;collide(P,.44);
+
+  cine={p:V(13.6,2.15,2.5),l:V(19.8,2.15,-.2)};
+  await wait(1.3);
+
+  // Natural "yapabilir misin / deniyorum" tension scene!
+  await say([
+    ["PLAYER","Ekranda sadece parazit var… Kaydı tamamen silmişler mi?"],
+    ["MARA","(konsola eğilip) Dur, bakıyorum… Ana dosyayı uçurmuşlar ama yedek bellekte bir parça duruyor. Saat 02:14."],
+    ["KEREM","Kurtarabilir misin? Açabiliyor musun?"],
+    ["MARA","Deniyorum… biraz sabret. Hat kilitli, arkadan dolaşmaya çalışıyorum."]
+  ]);
+
+  // Mara works intensely on the console while TV shows decrypting progress
+  cctvMode="recover";cctvTime=0;
+  for(let k=0;k<5;k++){tone(480+k*95,.07,"square",.06,k*.38)}
+  await wait(2.1);
+
+  await say([
+    ["SELIN","Acele et Mara, sistem bağlantıyı kesmeden…"],
+    ["MARA","Tamam, yakaladım! Veriyorum ekrana, bakın!"]
+  ]);
+
+  // Play the live 3D Masked Villain CCTV sequence right on the big TV wall!
+  await playMaskedCCTVClip(true);
+
+  F.cctvDone=1;
+  collectClue("masked_cctv");
+
+  // Pull back slightly to show the team reacting in stunned silence
+  cine={p:V(13.8,2.05,2.85),l:V(18.6,1.65,-.2)};
+  await wait(.5);
+
+  await say([
+    ["MARA","(nefesini vererek) Gördünüz işte… Kartımı kopyalayıp herkesi içeri kilitleyen bu."],
+    ["KEREM","Ta kendisi. Karanlıkta gördüğüm kişi buydu — 7714'ü okutup sireni susturan da o."],
+    ["SELIN","O maske geminin ekipmanı değil. Biri bu geceye daha gemiye binmeden hazırlanmış."],
+    ["PLAYER","Kapüşondan yüzü hiç seçilmiyor ama o maskeyi yok edemez. Gemide bir yerde saklıyordur."],
+    ["MARA","Doğru. Ya kabinlerde ya da aşağıda, Alt Güverte-3'te mutlaka bir izi çıkar. Toparlanın… artık ne aradığımızı biliyoruz."]
+  ]);
+
+  cine=null;
+  check2BGoal();
+
+  const nextAct=await pick([
+    "Delil Panosu'nu (J) aç ve Bölümü Tamamla",
+    "CCTV kaydını bir kez daha izle",
+    "Biraz daha odada kal"
+  ]);
+  if(nextAct===0){
+    await openEvidence();
+    await complete(2);
+  }else if(nextAct===1){
+    await playMaskedCCTVClip();
+  }
+}
+
+async function playMaskedCCTVClip(keepCine=false){
+  cctvStepFlags={};
+  cctvTime=0;
+  cctvMode="play";
+  musicTension=0.88;
+  // Crisp cinematic framing of the large 3D TV screen (unobstructed!)
+  cine={p:V(17.65,2.40,0),l:V(21.05,2.40,0)};
+  tone(220,.18,"sine",.09);
+  await wait(19.0);
+  musicTension=0.25;
+  await wait(.6);
+  if(!keepCine)cine=null;
+}
+
+
+/* ==================== FLOW & CHAPTER MANAGEMENT ==================== */
+const canPlay=k=>k===1||(k===2&&S.done.includes(1));
+function setMara(){$("ms").innerHTML=`MARA — Güven <b>${S.trust}</b> · Şüphe <b>${S.doubt}</b>`}
+
+let storyResolve=null;
+function showStoryIntro(){
+  unlockPointer();syncLockUI();
+  return new Promise(r=>{storyResolve=r;G.busy++;$("storyIntro").classList.add("on");$("storyStart").focus()});
+}
+$("storyStart").onclick=()=>{
+  if(!storyResolve)return;
+  $("storyIntro").classList.remove("on");
+  const r=storyResolve;storyResolve=null;G.busy=Math.max(0,G.busy-1);r();
+};
+
+async function complete(n){
+  G.busy++;await fade(1,550);
+  if(!S.done.includes(n))S.done.push(n);
+  save();G.busy=0;MS.mode="idle";setWP(null);$("hud").classList.remove("on");
+  if(n===1){
+    G.mode="cc";syncMusicVolume();
+    $("cSum").innerHTML=`<b>Kullandığın Yöntem:</b> ${G.ch1Method||"Mekanik Kaldırma"}<br><b>Toplanan Kanıt:</b> ${foundClues.length} · <b>Yakalanan Çelişki:</b> ${solvedMatches.length}/4<br>Bölüm 02'de basınç koridorunu aşıp kayıp yolcuların izini süreceksin.`;
+    only("cc");await fade(0,400);
+  }else{
+    G.mode="map";mapReturn="title";openMap();
+  }
+}
+
+async function startChapter(n){
+  if(!canPlay(n)){toast("Bu güverte henüz kilitli.");return}
+  initAudio();
+  A=[];nx=null;pk=null;G.busy=0;G.paused=false;G.ch=n;G.mode="play";G.f={};F=G.f;G.dim=1;cine=null;shake=0;
+  syncMusicVolume();
+  only(null);$("dlg").classList.remove("on");$("rec").classList.remove("on");
+  await fade(1,450);
+
+  if(n===1){
+    foundClues=[];solvedMatches=[];G.inv=[];
+  }else{
+    // Carry helpful extras (40A fuse / multimeter) from Chapter 1 if player kept them!
+    const extras=G.inv.filter(x=>x==="fuse"||x==="multimeter");
+    G.inv=["motor","weight",...extras];
+  }
+  $("evCnt").textContent=foundClues.length;
+  updInv();setPower(100);setMara();
+  $("sys").innerHTML='Havalandırma: <b>AÇIK</b><br>Aydınlatma: <b>ACİL DURUM</b>';
+  $("hud").classList.add("on");
+  $("sec").textContent="BÖLÜM 0"+n+" · "+DECKS[n-1];
+
+  if(n===1){
+    build1();P.set(0,0,0);yaw=-Math.PI/2;pf=Math.PI/2;
+    MA.position.set(25.5,0,0);MA.rotation.y=-Math.PI/2;MA.visible=true;MS.mode="idle";
+    G.chk=updateCh1Goal;
+  }else{
+    build2();P.set(1.2,0,0);yaw=-Math.PI/2;pf=Math.PI/2;
+    MA.position.set(.2,0,.9);MA.visible=true;MS.mode="follow";
+    G.chk=checkCh2Goal;
+  }
+  pitch=.28;PL.position.copy(P);PL.visible=true;
+
+  if(n===1){
+    cine={p:V(-9,5.5,-11),l:V(20,2.5,0)};
+    await fade(0,250);
+    await showStoryIntro();
+    await banner("BÖLÜM 01","KARGO HAVA KİLİDİ");
+    // Dramatic muffled banging on the steel bulkhead + handheld radio static!
+    doorKnock(3);
+    await wait(.95);
+    radioStatic(.48,.14);
+    await wait(.35);
+    await say([
+      ["MARA","(Kapının arkasından boğuk vurma sesleri) İmdat! Hey, dışarıda biri var mı?! … Adım sesi duydum, orada mısın?!"],
+      ["PLAYER","Duyuyorum! İyi misin, kapının arkasında mısın?"],
+      ["MARA","Şükür… Mara ben, başmühendis. Bölme kapısı kilitlendi, içeriden açamıyorum. Mürettebattan mısın?"],
+      ["PLAYER","Hayır, üst güverteden indim, yolcuyum. Işıklar gidince çıkış arıyordum… Kapıya baktım ama yerinden bile oynamıyor, seni nasıl çıkaracağım?"],
+      ["MARA","Tamam, panik yapma. Benim gözüm olacaksın. Dışarıdaki dolaplarda bakım malzemeleri vardır — ne bulursan telsizden tarif et, gerisini birlikte hallederiz."]
+    ]);
+    const introChoice=await pick([
+      "Tamam, dolaplara bakıyorum. Adım {AD} bu arada.".replace(/\{AD\}/g,S.name||"Yolcu"),
+      "Önce ne olduğunu söyle — ışıklar neden gitti, herkes nerede?"
+    ]);
+    if(introChoice===0){
+      await say([["MARA","Memnun oldum {AD}… şartlar pek iyi olmasa da. Önce kapıya ya da etraftaki dolaplara bir göz at, bir şey bulunca haber ver."]]);
+    }else{
+      await say([["MARA","Keşke bilsem. Telsizde kimseden ses çıkmıyor, ışıklar bir anda gitti. Önce şu kapıyı açalım, içerideki terminale bakarız."]]);
+    }
+    cine=null;
+    updateCh1Goal();
+  }else{
+    await fade(0,250);
+    await banner("BÖLÜM 02","BASINÇ KORİDORU");
+    obj("Basınç koridorunda Mara ile ilerle");
+    setWP(11.4,1.7,0,"SERVİS KORİDORU");
+  }
+}
+
+/* ==================== MAP & MENUS ==================== */
+let mapReturn="title",setBack="title";
+function openMap(){mapReturn=G.mode==="play"?"pause":"title";G.mode="map";syncMusicVolume();$("hud").classList.remove("on");setWP(null);mapR();only("mapv");fade(0,220)}
+function mapR(){
+  const g=$("mg");g.innerHTML="";
+  DECKS.forEach((name,i)=>{
+    const k=i+1,dn=S.done.includes(k),op=canPlay(k),st=dn?"done":op?"open":"lock";
+    const d=document.createElement("div");d.className="sc "+st;
+    d.innerHTML=`<i>${String(k).padStart(2,"0")}</i><b>${name}</b><u>${dn?"✓ TAMAMLANDI (tekrar)":op?"▶ OYNANABİLİR":"🔒 KİLİTLİ"}</u><small>${k<=2?"OYNANABİLİR DEMO":"TAM SÜRÜM PLANI"}</small>`;
+    d.onclick=()=>{if(op||dn)startChapter(k);else{tone(120,.15,"square",.1);toast("Bölüm "+String(k).padStart(2,"0")+" kilitli.")}};
+    g.appendChild(d);
+  });
+  const done2=S.done.includes(2);
+  $("dm").style.display=done2?"block":"none";
+  $("tz").style.display=done2?"block":"none";
+  $("tz").innerHTML=`<b style="color:var(--a)">SONRAKİ BÖLÜM: KABİNLER & ALT GÜVERTE-3</b><br>Çözülen Çelişkiler: <b>${solvedMatches.length}/4</b> · CCTV'deki <b>siyah maskeyi</b> bulup 7714 nolu suçluyu ortaya çıkar!`;
+}
+
+function toTitle(){
+  G.mode="title";syncMusicVolume();G.paused=false;G.busy=0;A=[];cine=null;musicTension=0;
+  $("hud").classList.remove("on");$("dlg").classList.remove("on");setWP(null);
+  PL.visible=false;MA.visible=false;build1();only("title");
+  $("bCont").style.display=S.done.length?"":"none";fade(0,150);
+}
+function pause(on){
+  if(G.mode!=="play")return;
+  G.paused=on;only(on?"pause":null);
+}
+
+$("bNew").onclick=()=>{initAudio();only("nm");$("ni").value=S.name==="Yolcu"?"":S.name;setTimeout(()=>$("ni").focus(),60)};
+$("nGo").onclick=()=>{
+  S.name=($("ni").value.trim()||"Yolcu").slice(0,16);
+  S.done=[];S.trust=S.doubt=S.coop=0;save();
+  startChapter(1); // Direct seamless entry into Chapter 1!
+};
+$("ni").addEventListener("keydown",e=>{if(e.key==="Enter")$("nGo").click()});
+$("bCont").onclick=()=>{initAudio();startChapter(S.done.includes(1)?2:1)};
+$("bMainMap").onclick=()=>{initAudio();openMap()};
+$("bSet").onclick=()=>{setBack="title";only("set")};
+$("bTest2B").onclick=()=>{initAudio();enterElectronicsRoom(true)};
+$("bRst").onclick=()=>{S.done=[];S.trust=S.doubt=S.coop=0;save();$("bCont").style.display="none";toast("İlerleme sıfırlandı.")};
+$("bMapBack").onclick=()=>{if(mapReturn==="pause"){G.mode="play";G.paused=true;syncMusicVolume();only("pause")}else toTitle()};
+$("pRes").onclick=()=>{pause(false);requestLock()};
+$("pEv").onclick=()=>openEvidence();
+$("pMap").onclick=()=>openMap();
+$("pSet").onclick=()=>{setBack="pause";only("set")};
+$("pHelp").onclick=()=>only("help");
+$("pRe").onclick=()=>startChapter(G.ch);
+$("pTit").onclick=toTitle;
+$("sBack").onclick=()=>only(setBack);
+$("hBack").onclick=()=>only("pause");
+$("cBtn").onclick=()=>startChapter(2);
+$("cMapBtn").onclick=()=>openMap();
+$("hbEv").onclick=()=>{if(G.mode==="play"&&!G.busy)openEvidence()};
+$("hbInv").onclick=()=>{if(G.mode==="play"&&!G.busy){G.paused=true;only("invp")}};
+$("hbMus").onclick=()=>{initAudio();S.musicOn=!S.musicOn;save();syncMusicVolume()};
+$("hbPause").onclick=()=>pause(!G.paused);
+
+$("ss").value=S.sens;$("sv").value=S.vol;$("smv").value=S.mvol;$("smx").checked=S.musicOn;$("sbx").checked=S.subs;
+$("ss").oninput=e=>{S.sens=+e.target.value;save()};
+$("sv").oninput=e=>{S.vol=+e.target.value;if(SFX_G)SFX_G.gain.value=S.vol;save()};
+$("smv").oninput=e=>{S.mvol=+e.target.value;save();syncMusicVolume()};
+$("smx").onchange=e=>{S.musicOn=e.target.checked;save();syncMusicVolume()};
+$("sbx").onchange=e=>{S.subs=e.target.checked;save()};
+$("menuPick").onchange=e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  initAudio();loadMenuMusicUrl(URL.createObjectURL(f),true);
+};
+$("mp3Pick").onchange=e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  initAudio();loadCustomMusicUrl(URL.createObjectURL(f),true);
+};
+
+/* ==================== INPUT (WASD + ARROWS + POINTER LOCK MOUSE-STEERING) ==================== */
+const K={};let drag=false,lastX=0,lastY=0;
+addEventListener("keydown",e=>{
+  if(document.activeElement&&document.activeElement.tagName==="INPUT")return;
+  K[e.code]=1;
+  if(e.code==="Tab")e.preventDefault();
+  initAudio();
+  if(pk&&/^Digit[1-3]$/.test(e.code)){pk(+e.code[5]-1);return}
+  if(nx&&["KeyE","Space","Enter"].includes(e.code)){e.preventDefault();const f=nx;nx=null;f();return}
+  if(G.mode!=="play")return;
+  if(e.code==="Escape"){
+    if(activeBox){$("boxClose").click();return}
+    if($("invp").classList.contains("on")){G.paused=false;only(null);return}
+    if($("evidence").classList.contains("on")){$("evidenceClose").click();return}
+    // If pointer lock was active, browser handles Esc to unlock cursor; second Esc pauses cleanly
+    if(document.pointerLockElement===R.domElement)return;
+    pause(!G.paused);return;
+  }
+  if(e.code==="KeyN"){S.musicOn=!S.musicOn;save();syncMusicVolume();return}
+  if(G.paused&&e.code!=="Tab")return;
+  if(e.code==="Tab"&&!G.busy){
+    const open=$("invp").classList.contains("on");
+    G.paused=!open;only(open?null:"invp");return;
+  }
+  if(e.code==="KeyJ"&&!G.busy&&!G.paused){openEvidence();return}
+  if((e.code==="KeyE"||e.code==="Space")&&!G.busy&&!G.paused){e.preventDefault();useNear()}
+});
+addEventListener("keyup",e=>K[e.code]=0);
+addEventListener("blur",()=>{for(const k in K)K[k]=0;drag=false});
+
+R.domElement.addEventListener("click",()=>{
+  initAudio();
+  if(G.mode==="play"&&!G.paused&&!G.busy&&!cine&&!activeBox){
+    requestLock();
+  }
+});
+R.domElement.addEventListener("mousedown",e=>{
+  initAudio();
+  if(G.mode==="play"&&!G.paused&&!cine&&document.pointerLockElement!==R.domElement){
+    drag=true;lastX=e.clientX;lastY=e.clientY;
+  }
+});
+addEventListener("mouseup",()=>drag=false);
+addEventListener("mousemove",e=>{
+  if(G.mode!=="play"||G.paused||cine)return;
+  const locked=document.pointerLockElement===R.domElement;
+  if(!locked&&!drag)return;
+  const dx=locked?e.movementX:(e.clientX-lastX);
+  const dy=locked?e.movementY:(e.clientY-lastY);
+  lastX=e.clientX;lastY=e.clientY;
+  // Guard against occasional browser movement spikes
+  if(Math.abs(dx)>280||Math.abs(dy)>280)return;
+  const scale=locked?0.0026:0.0040;
+  yaw-=dx*scale*S.sens;
+  pitch=cl(pitch+dy*scale*0.88*S.sens,.06,1.12);
+});
+document.addEventListener("pointerlockchange",()=>{
+  if(document.pointerLockElement!==R.domElement)drag=false;
+  syncLockUI();
+});
+["dlg","rec"].forEach(id=>$(id).addEventListener("click",()=>{if(nx){const f=nx;nx=null;f()}}));
+
+let near=null;
+async function useNear(){
+  if(!near)return;
+  const n=near;G.busy++;
+  try{await n.fn()}finally{G.busy=Math.max(0,G.busy-1)}
+}
+
+/* ==================== MAIN SIMULATION LOOP ==================== */
+const P=V(0,0,0),lk=V(0,1,0),clock=new THREE.Clock();
+let yaw=-Math.PI/2,pitch=.28,pf=Math.PI/2,mf=-Math.PI/2,cine=null,shake=0,MS={mode:"idle"};
+
+// Ambient drifting particles & Player flashlight
+const PN=220,pg=new THREE.BufferGeometry(),pa=new Float32Array(PN*3);
+for(let i=0;i<PN*3;i++)pa[i]=(Math.random()-.5)*24;
+pg.setAttribute("position",new THREE.BufferAttribute(pa,3));
+const PS=new THREE.Points(pg,new THREE.PointsMaterial({size:.06,color:0x8ad8f5,transparent:true,opacity:.42}));
+PS.frustumCulled=false;sc.add(PS);
+
+const HL=new THREE.SpotLight(0xdff5ff,1.9,22,.56,.72,1.5);
+HL.castShadow=true;HL.shadow.mapSize.set(1024,1024);
+sc.add(HL,HL.target);
+
+function updateWaypoint(){
+  const el=$("wp");
+  if(G.mode!=="play"||G.paused||G.busy||!waypointTarget){el.style.display="none";return}
+  const dist=Math.round(P.distanceTo(V(waypointTarget.x,0,waypointTarget.z)));
+  if(dist<2){el.style.display="none";return}
+  const p=waypointTarget.clone().project(cam);
+  if(p.z>1){el.style.display="none";return}
+  const x=cl((p.x*.5+.5)*innerWidth,60,innerWidth-60);
+  const y=cl((-p.y*.5+.5)*innerHeight,64,innerHeight-90);
+  el.style.display="block";el.style.left=x+"px";el.style.top=y+"px";
+  $("wpTxt").textContent=`◆ ${dist}m · ${waypointLabel}`;
+}
+
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
+  MIXERS.forEach(mx=>mx.update(dt));
+
+  if(G.mode==="play"&&!G.paused)upd(dt,t);
+  if(G.mode!=="play"){
+    const a=t*.11;cine=null;
+    cam.position.set(10+Math.cos(a)*20,5.5+Math.sin(a*1.8)*.7,Math.sin(a)*13);
+    lk.lerp(V(13,2.2,0),.08);cam.lookAt(lk);
+  }
+
+  HL.visible=G.mode==="play";
+  LT.forEach(o=>{
+    let f=1;
+    if(o.m===1&&Math.sin(t*7+o.p)*Math.sin(t*13+o.p)>.94)f=.2;
+    if(o.m===3)f=.62+.38*Math.sin(t*5);
+    o.l.intensity=o.b*f*G.dim;
+  });
+  BOB.forEach(m=>{m.rotation.y+=dt*.9});
+
+  // Smooth container door/lid opening animations
+  CONTAINERS.forEach(c=>{
+    if(c.opened&&c.openProgress<1){
+      c.openProgress=Math.min(1,c.openProgress+dt*3.2);
+      const e=ease(c.openProgress);
+      if(c.openAxis==="y")c.doorPivot.rotation.y=c.openTarget*e;
+      else if(c.openAxis==="x")c.doorPivot.rotation.x=c.openTarget*e;
+      else c.doorPivot.position.z=0.34+c.openTarget*e;
+    }
+  });
+
+  if(SL)SL.target.position.set(10+Math.sin(t*.45)*10,0,Math.cos(t*.38)*6);
+  if(DRIP){
+    const a=DRIP.geometry.attributes.position;
+    for(let i=0;i<15;i++){a.array[i*3+1]-=dt*3.4;if(a.array[i*3+1]<0)a.array[i*3+1]=3.3}
+    a.needsUpdate=true;
+  }
+  const pArr=pg.attributes.position;
+  for(let i=0;i<PN;i++){pArr.array[i*3+1]+=dt*.12;if(pArr.array[i*3+1]>12)pArr.array[i*3+1]=-12}
+  pArr.needsUpdate=true;PS.position.copy(cam.position);
+
+  if(cctvActive&&cctvRT&&cctvScene&&cctvCam){
+    updateCCTV(dt,t);
+    if(cctvMode==="play"){
+      R.setRenderTarget(cctvRT);
+      R.render(cctvScene,cctvCam);
+      R.setRenderTarget(null);
+    }
+  }
+  updateWaypoint();
+  R.render(sc,cam);
+}
+
+function upd(dt,t){
+  // Active scripted animations
+  for(let i=A.length-1;i>=0;i--){
+    const a=A[i];a.t+=dt;const k=Math.min(1,a.t/a.d);a.fn(k);
+    if(k>=1){A.splice(i,1);a.r()}
+  }
+
+  // Player Movement (WASD + Arrow Keys)
+  const forward=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0);
+  const strafe=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0);
+  let sp=0;
+  if(!G.busy&&(forward||strafe)){
+    const fwd=V(-Math.sin(yaw),0,-Math.cos(yaw)),side=V(Math.cos(yaw),0,-Math.sin(yaw));
+    const d=fwd.multiplyScalar(forward).add(side.multiplyScalar(strafe));
+    if(d.lengthSq()>1)d.normalize();
+    sp=(K.ShiftLeft||K.ShiftRight)?5.1:3.2;
+    P.addScaledVector(d,sp*dt);
+    collide(P,.44);
+    let da=Math.atan2(d.x,d.z)-pf;da=Math.atan2(Math.sin(da),Math.cos(da));
+    pf+=da*Math.min(1,dt*11);
+  }
+  // Mara Voss companion AI
+  let maraMv=0;
+  if(MA.visible){
+    let tx=null,tz=null,ms=3.3,fx=P.x,fz=P.z;
+    const dp=Math.hypot(P.x-MA.position.x,P.z-MA.position.z);
+    if(MS.mode==="follow"){
+      const tx0=P.x-Math.sin(pf)*1.85+Math.cos(pf)*.95,tz0=P.z-Math.cos(pf)*1.85-Math.sin(pf)*.95;
+      if(dp>2.3){tx=tx0;tz=tz0;if(dp>5.5)ms=5.2}
+      if(dp>15){MA.position.set(P.x-1.4,0,P.z);collide(MA.position,.42)}
+    }else if(MS.mode==="go"){
+      tx=MS.tx;tz=MS.tz;ms=2.8;
+      if(Math.hypot(tx-MA.position.x,tz-MA.position.z)<.35){MS.mode="idle";tx=null}
+    }
+    if(tx!==null){
+      const ex=tx-MA.position.x,ez=tz-MA.position.z,el=Math.hypot(ex,ez);
+      if(el>.25){
+        MA.position.x+=ex/el*ms*dt;MA.position.z+=ez/el*ms*dt;
+        collide(MA.position,.40);
+        fx=MA.position.x+ex;fz=MA.position.z+ez;maraMv=ms/5.0;
+      }
+    }
+    let da=Math.atan2(fx-MA.position.x,fz-MA.position.z)-mf;da=Math.atan2(Math.sin(da),Math.cos(da));
+    mf+=da*Math.min(1,dt*7);MA.rotation.y=mf;
+  }
+
+  // Alive NPC State Machine
+  const npcAnimState=[];
+  NPCS.forEach(npc=>{
+    const ai=npc.userData.ai;if(!ai)return;
+    let mv=0,lookYaw=undefined;
+    if(ai.state==="walkTo"){
+      const ex=ai.tx-npc.position.x,ez=ai.tz-npc.position.z,el=Math.hypot(ex,ez);
+      if(el>.22){
+        npc.position.x+=ex/el*ai.speed*dt;npc.position.z+=ez/el*ai.speed*dt;
+        collide(npc.position,.40);
+        let da=Math.atan2(ex,ez)-npc.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
+        npc.rotation.y+=da*Math.min(1,dt*8);
+        mv=ai.speed/4.2;
+      }else{
+        ai.state=ai.afterArrive;
+      }
+    }else{
+      const dp=Math.hypot(P.x-npc.position.x,P.z-npc.position.z);
+      let targetRot=ai.faceYaw;
+      if(dp<5.2&&ai.state!=="work"){
+        targetRot=Math.atan2(P.x-npc.position.x,P.z-npc.position.z);
+        lookYaw=0;
+      }else if(dp<4.2&&ai.state==="work"){
+        const rel=Math.atan2(P.x-npc.position.x,P.z-npc.position.z)-npc.rotation.y;
+        lookYaw=cl(Math.atan2(Math.sin(rel),Math.cos(rel)),-.65,.65);
+      }
+      let da=targetRot-npc.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
+      npc.rotation.y+=da*Math.min(1,dt*4.5);
+    }
+    npcAnimState.push({npc,mv,lookYaw,ai});
+  });
+
+  // SOLID HUMAN-TO-HUMAN COLLISION (nobody can walk through each other!)
+  resolveHumanCollisions();
+
+  // Sync player mesh, flashlight, Mara & NPC interactions AFTER collision resolution
+  HL.position.set(P.x,P.y+1.6,P.z);
+  HL.target.position.set(P.x+Math.sin(pf)*6.5,.5,P.z+Math.cos(pf)*6.5);
+  PL.position.copy(P);PL.rotation.y=pf;PL.visible=true;
+  animateHuman(PL,sp/5.1,dt,t,{talking:G.activeSpeaker==="PLAYER"});
+
+  if(MA.visible){
+    const maraWorking=!!(F.elecRoom&&!F.cctvDone&&(cctvMode==="recover"||cctvMode==="static"||(MS.mode==="idle"&&MA.position.x>16.5)));
+    if(F.elecRoom&&MA.position.x>16.5&&MS.mode==="idle"){
+      // Keep Mara facing the big TV wall while at the console
+      let da=Math.PI/2-mf;da=Math.atan2(Math.sin(da),Math.cos(da));
+      mf+=da*Math.min(1,dt*6);MA.rotation.y=mf;
+    }
+    animateHuman(MA,maraMv,dt,t,{talking:G.activeSpeaker==="MARA",working:maraWorking,phase:1.1});
+  }
+  npcAnimState.forEach(({npc,mv,lookYaw,ai})=>{
+    for(const ia of IA){
+      if(ia.lab.includes(npc.userData.spKey==="ILYAS"?"İlyas":npc.userData.spKey==="ECE"?"Ece":npc.userData.spKey==="SELIN"?"Selin":npc.userData.spKey==="EMRE"?"Emre":npc.userData.spKey==="KEREM"?"Kerem":"___")){
+        ia.x=npc.position.x;ia.z=npc.position.z;
+      }
+    }
+    animateHuman(npc,mv,dt,t,{
+      talking:G.activeSpeaker===npc.userData.spKey,
+      working:ai.state==="work",
+      guarding:ai.state==="guard",
+      lookYaw,
+      phase:ai.phase
+    });
+  });
+  syncLockUI();
+
+  // Nearest interaction prompt
+  near=null;let bd=1e9;
+  for(const o of IA){
+    if(!o.show())continue;
+    const d=Math.hypot(o.x-P.x,o.z-P.z);
+    if(d<o.r&&d<bd){bd=d;near=o}
+  }
+  const pr=$("pr");
+  if(near&&!G.busy){pr.style.display="block";pr.innerHTML=`<kbd>E</kbd>${near.lab}`}
+  else pr.style.display="none";
+
+  // Context triggers
+  if(!G.busy){
+    for(const c of CTX){
+      if(!c.d&&Math.abs(P.x-c.x)<2.5&&Math.abs(P.z-c.z)<c.r){
+        c.d=1;G.busy++;c.fn().finally(()=>G.busy=Math.max(0,G.busy-1));
+      }
+    }
+  }
+
+  // Chapter 1 Falling Crate Hazard (with pulsing floor warning zone!)
+  if(G.ch===1&&hazardState===1&&fallingCrate){
+    hazardClock+=dt;
+    if(hazardClock<1.25){
+      dangerRing.visible=true;
+      dangerRing.material.opacity=.45+.4*Math.sin(t*18);
+      dLight.color.setHex(0xff3b4a);shake=.03;
+    }else if(hazardClock<2.35){
+      fallingCrate.visible=true;
+      fallingCrate.position.y=Math.max(.54,9.5-(hazardClock-1.25)*8.2);
+      if(hazardClock>1.9){rumble(.3,.45);shake=.14}
+    }else{
+      fallingCrate.position.y=.54;dangerRing.visible=false;
+      COL.push({x0:11.25,x1:12.75,z0:-.7,z1:.7,on:true}); // Fallen crate becomes solid obstacle!
+      shake=.3;rumble(1.2,.6);tone(55,.7,"sawtooth",.2);
+      const dd=Math.hypot(P.x-12,P.z);
+      if(dd<2.2){
+        const push=V(P.x-12,0,P.z);if(push.lengthSq()<.01)push.set(-1,0,0);
+        push.normalize();P.addScaledVector(push,2.4);collide(P,.44);
+        toast("Kıl payı kurtuldun! Kasa hemen yanına düştü.",3400);
+      }else toast("Kargo kasası güverteye çakıldı — güvendesin!",3200);
+      hazardState=2;musicTension=0.2;dLight.color.setHex(0xffb347);dLamp.material=MAT.amber;shake=0;
+    }
+  }
+
+  // Smooth third-person camera with wall collision check
+  const tgt=V(P.x,P.y+1.55,P.z),rv=V(Math.cos(yaw),0,-Math.sin(yaw));tgt.addScaledVector(rv,.42);
+  let wantP,wantL;
+  if(cine){wantP=cine.p;wantL=cine.l}
+  else{
+    const dir=V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+    let best=3.6;
+    for(let s=.35;s<=3.6;s+=.22){
+      const q=tgt.clone().addScaledVector(dir,s);
+      if(inCol(q.x,q.z,.24)){best=s-.26;break}
+    }
+    wantP=tgt.clone().addScaledVector(dir,Math.max(.85,best));
+    wantP.y=cl(wantP.y,.45,ceil-.28);wantL=tgt;
+  }
+  cam.position.lerp(wantP,1-Math.exp(-dt*(cine?3.2:10)));
+  lk.lerp(wantL,1-Math.exp(-dt*(cine?4:14)));
+  if(shake>0){
+    cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;
+    shake=Math.max(0,shake-dt*.18);
+  }
+  cam.lookAt(lk);
+}
+
+/* ==================== BOOT ==================== */
+PL.visible=false;MA.visible=false;
+build1();
+$("bCont").style.display=S.done.length?"":"none";
+setPower(100);updInv();syncMusicVolume();
+addEventListener("pointerdown",()=>initAudio(),{once:true});
+loop();
+setTimeout(()=>$("fade").style.opacity=0,200);
+</script>
+</body>
+</html>
