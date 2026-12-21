@@ -187,8 +187,9 @@ input[type=range]{width:100%;accent-color:var(--c)}
     <h2 id="boxTitle">DOLAP</h2>
     <div id="boxDesc" style="color:var(--mut);font-size:13px;margin-bottom:10px"></div>
     <div id="boxList"></div>
+    <div style="margin-top:8px;padding:7px 10px;border-left:2px solid var(--a);background:rgba(255,179,71,.06);color:#b2cdd7;font-size:12px;line-height:1.5">Dolaptaki her şey işine yaramayabilir. Ağırlık, aşınma ve malzeme durumuna bakıp ihtiyacın olanı seç; çantan en fazla 6 parça alır.</div>
     <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:12px;color:var(--mut)">Çanta: <b id="boxCap" style="color:var(--c)">0/6</b> · Gereksiz parçayı alman şart değil</span>
+      <span style="font-size:12px;color:var(--mut)">Çanta: <b id="boxCap" style="color:var(--c)">0/6</b> · Hepsini almak zorunda değilsin</span>
       <button class="btn sm" id="boxClose">KAPAT [Esc]</button>
     </div>
   </div>
@@ -228,7 +229,7 @@ input[type=range]{width:100%;accent-color:var(--c)}
   <h2 style="letter-spacing:.55em">BLACK CURRENT</h2>
   <div class="sub">M/S KESTREL-9 · OTONOM OKYANUS YOLCU GEMİSİ · 2049 · OYNANABİLİR DEMO (BÖLÜM 01–02)</div>
   <div style="max-width:650px;margin:-8px auto 20px;color:#a5c7d3;font-size:13.5px;line-height:1.68">
-    Transatlantik seferdeki <b>M/S KESTREL-9</b>'da elektrikler kesildi, üst güverte sessizliğe gömüldü ve teknik bölmeler kilitlendi. Sıradan bir <b>yolcu</b> olarak telsizdeki <b>Başmühendis Mara Voss</b>'un direktifleriyle dolapları ara, doğru mekanik çözümü kur ve tahliye sirenlerinin neden çalmadığını ortaya çıkar.
+    Atlantik ortasında giden otonom yolcu gemisi <b>M/S KESTREL-9</b>'da gece yarısı ışıklar söndü, üst güverte bir anda sessizleşti ve alt bölmeler kilitlendi. Sıradan bir <b>yolcu</b> olarak telsizdeki <b>Başmühendis Mara Voss</b>'un tarifiyle çıkış yolu aç ve tahliye sirenlerinin neden çalmadığını çöz.
   </div>
   <button class="btn" id="bNew">YENİ OYUN (BÖLÜM 01)</button>
   <button class="btn" id="bCont">DEVAM ET</button>
@@ -267,8 +268,11 @@ input[type=range]{width:100%;accent-color:var(--c)}
     <label><input type="checkbox" id="smx"> Arka plan müziği açık (telifsiz dinamik ambient)</label>
     <label><input type="checkbox" id="sbx"> Telsiz alt yazıları açık</label>
     <div style="border-top:1px solid #1f586e;margin:12px 0;padding-top:10px;text-align:left">
-      <div style="font-size:12px;color:var(--a);margin-bottom:6px">ÖZEL TELİFSİZ MP3 YÜKLE (İSTEĞE BAĞLI)</div>
-      <div style="font-size:11.5px;color:var(--mut);margin-bottom:8px">GitHub'da <code>assets/audio/bgm.mp3</code> varsa otomatik çalar; istersen buradan bilgisayarından MP3 seçebilirsin.</div>
+      <div style="font-size:12px;color:var(--a);margin-bottom:4px">ANA MENÜ MÜZİĞİ (İSTEĞE BAĞLI)</div>
+      <div style="font-size:11.5px;color:var(--mut);margin-bottom:6px">GitHub'da <code>assets/audio/menu.mp3</code> varsa ana menüde otomatik çalar; yerelden test etmek için buradan seçebilirsin:</div>
+      <input type="file" id="menuPick" accept="audio/*" style="font-size:12px;color:var(--txt);max-width:100%;margin-bottom:10px">
+      <div style="font-size:12px;color:var(--c);margin-bottom:4px">OYUN İÇİ KEŞİF MÜZİĞİ (İSTEĞE BAĞLI)</div>
+      <div style="font-size:11.5px;color:var(--mut);margin-bottom:6px">GitHub'da <code>assets/audio/bgm.mp3</code> yoksa dahili derin deniz gerilim müziği çalar:</div>
       <input type="file" id="mp3Pick" accept="audio/*" style="font-size:12px;color:var(--txt);max-width:100%">
     </div>
     <button class="btn" id="sBack">GERİ</button>
@@ -317,10 +321,10 @@ input[type=range]{width:100%;accent-color:var(--c)}
 <div id="storyIntro" aria-hidden="true">
   <div class="storyCard">
     <h2>BÖLÜM 01 — KARGO HAVA KİLİDİ</h2>
-    <p><b>2049.</b> Atlantik geçişindeki otonom yolcu gemisi <b>M/S KESTREL-9</b>'da saat 02:14'te tüm ışıklar söndü. Tahliye sireni hiç çalmadı; geminin güvenlik sistemi <b>WARDEN</b> alt güverteleri mühürledi.</p>
-    <p>Sen gemideki sıradan bir <b>yolcusun</b> — makine sistemlerini bilmiyorsun. Çöken bölme kapısının arkasında mahsur kalan <b>Başmühendis Mara Voss</b> elindeki telsizden sana ulaşıyor:</p>
-    <p style="color:var(--a)"><b>“Hey! Kabin bilekliğin sinyal verdi. Ben Başmühendis Mara. Ne yapman gerektiğini tek tek tarif edeceğim — sakın panikleme.”</b></p>
-    <div class="storyMeta">İPUCU: Parçalar yerde değil, güvertedeki DOLAP ve SANDIKLARIN içinde.<br>Kapıyı açmak için birden fazla mühendislik yolu var — hepsini toplaman gerekmez.</div>
+    <p><b>Saat 02:14.</b> Atlantik geçişindeki otonom yolcu gemisi <b>M/S KESTREL-9</b>'da bütün ışıklar bir anda kesildi. Ne tahliye anonsu yapıldı ne de siren çaldı; geminin güvenlik sistemi <b>WARDEN</b> alt bölmeleri kilitledi.</p>
+    <p>Sen gemideki sıradan bir <b>yolcusun</b>. Üst güverteye giden yol kapanınca alt kargo güvertesinde tek başına kaldın. Tam o sırada elindeki acil durum telsizinden bir ses geliyor:</p>
+    <p style="color:var(--a)"><b>“Hey, oradaki! Bilekliğin sinyal verdi. Ben Başmühendis Mara. Kapının arkasında sıkıştım — ne yapacağını tek tek anlatacağım, sadece sakin kal.”</b></p>
+    <div class="storyMeta">NOT: İşine yarayacak parçalar etraftaki DOLAP ve SANDIKLARIN içinde.<br>Her gördüğünü alman gerekmiyor; kapıyı açmanın birden fazla yolu var.</div>
     <button class="btn" id="storyStart">GÜVERTEYE İN</button>
   </div>
 </div>
@@ -343,13 +347,15 @@ try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===4)S=Object.assign(
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ==================== HYBRID ROYALTY-FREE AUDIO ENGINE ==================== */
-let AC=null,SFX_G=null,MUS_G=null,musicTimer=null,musicTension=0,customAudioEl=null,usingFileMusic=false;
+let AC=null,SFX_G=null,MUS_G=null,musicTimer=null,musicTension=0;
+let customAudioEl=null,usingFileMusic=false;
+let menuAudioEl=null,hasMenuMusic=false,repoAudioChecked=false;
 
 function initAudio(){
   if(!AC){
     AC=new (window.AudioContext||window.webkitAudioContext)();
     SFX_G=AC.createGain();SFX_G.gain.value=S.vol;SFX_G.connect(AC.destination);
-    MUS_G=AC.createGain();MUS_G.gain.value=S.musicOn?S.mvol:0;MUS_G.connect(AC.destination);
+    MUS_G=AC.createGain();MUS_G.gain.value=0;MUS_G.connect(AC.destination);
     startProceduralMusic();
     tryAutoRepoMusic();
   }
@@ -358,36 +364,70 @@ function initAudio(){
 }
 
 function syncMusicVolume(){
-  if(MUS_G&&AC)MUS_G.gain.setTargetAtTime((S.musicOn&&!usingFileMusic)?S.mvol:0,AC.currentTime,.25);
+  const inPlay=G.mode==="play";
+  const wantMenu=S.musicOn&&!inPlay&&hasMenuMusic&&!!menuAudioEl;
+  const wantCustomBgm=S.musicOn&&inPlay&&usingFileMusic&&!!customAudioEl;
+  const wantProc=S.musicOn&&!wantMenu&&!wantCustomBgm;
+
+  if(MUS_G&&AC){
+    MUS_G.gain.setTargetAtTime(wantProc?S.mvol:0,AC.currentTime,.35);
+  }
+  if(menuAudioEl){
+    menuAudioEl.volume=S.musicOn?cl(S.mvol*.85,0,1):0;
+    if(wantMenu){
+      if(menuAudioEl.paused)menuAudioEl.play().catch(()=>{});
+    }else if(!menuAudioEl.paused){
+      menuAudioEl.pause();
+    }
+  }
   if(customAudioEl){
     customAudioEl.volume=S.musicOn?S.mvol:0;
-    if(S.musicOn&&customAudioEl.paused&&usingFileMusic)customAudioEl.play().catch(()=>{});
-    if(!S.musicOn&&!customAudioEl.paused)customAudioEl.pause();
+    if(wantCustomBgm){
+      if(customAudioEl.paused)customAudioEl.play().catch(()=>{});
+    }else if(!customAudioEl.paused){
+      customAudioEl.pause();
+    }
   }
   $("hbMus").textContent="Müzik: "+(S.musicOn?"Açık":"Kapalı");
   $("smx").checked=S.musicOn;
 }
 
 function tryAutoRepoMusic(){
-  // GitHub Pages'te assets/audio/bgm.mp3 dosyası varsa otomatik yükler; yoksa dahili ambient devam eder.
+  if(repoAudioChecked)return;
+  repoAudioChecked=true;
+  // Ana menü ve bölüm geçişleri için epik tema: assets/audio/menu.mp3 (veya kök dizinde menu.mp3)
+  fetch("assets/audio/menu.mp3",{method:"HEAD"}).then(r=>{
+    if(r.ok)loadMenuMusicUrl("assets/audio/menu.mp3",false);
+    else return fetch("menu.mp3",{method:"HEAD"}).then(r2=>{if(r2.ok)loadMenuMusicUrl("menu.mp3",false)});
+  }).catch(()=>{});
+  // Oyun içi keşif müziği: assets/audio/bgm.mp3 varsa onu kullanır, yoksa dahili koyu denizaltı ambient çalar.
   fetch("assets/audio/bgm.mp3",{method:"HEAD"}).then(r=>{
-    if(r.ok)loadCustomMusicUrl("assets/audio/bgm.mp3");
+    if(r.ok)loadCustomMusicUrl("assets/audio/bgm.mp3",false);
   }).catch(()=>{});
 }
 
-function loadCustomMusicUrl(url){
+function loadMenuMusicUrl(url,notify=true){
+  if(!menuAudioEl){
+    menuAudioEl=new Audio();
+    menuAudioEl.loop=true;
+    menuAudioEl.crossOrigin="anonymous";
+  }
+  menuAudioEl.src=url;
+  hasMenuMusic=true;
+  syncMusicVolume();
+  if(notify)toast("Ana menü müziği yüklendi.",2400);
+}
+
+function loadCustomMusicUrl(url,notify=true){
   if(!customAudioEl){
     customAudioEl=new Audio();
     customAudioEl.loop=true;
     customAudioEl.crossOrigin="anonymous";
   }
   customAudioEl.src=url;
-  customAudioEl.volume=S.musicOn?S.mvol:0;
-  customAudioEl.play().then(()=>{
-    usingFileMusic=true;
-    syncMusicVolume();
-    toast("Özel müzik devrede.",2400);
-  }).catch(()=>{});
+  usingFileMusic=true;
+  syncMusicVolume();
+  if(notify)toast("Oyun içi keşif müziği yüklendi.",2400);
 }
 
 function startProceduralMusic(){
@@ -403,7 +443,7 @@ function startProceduralMusic(){
   const chords=[[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66],[164.81,220,246.94]];
   let step=0;
   musicTimer=setInterval(()=>{
-    if(!AC||AC.state!=="running"||!S.musicOn||usingFileMusic)return;
+    if(!AC||AC.state!=="running"||!S.musicOn||(G.mode==="play"&&usingFileMusic)||(G.mode!=="play"&&hasMenuMusic))return;
     const now=AC.currentTime;
     const ch=chords[step%chords.length];
     // Slow warm pad swell
@@ -479,20 +519,26 @@ const SPEAKERS={
 };
 
 const ITEMS={
-  beam:{name:"Çelik Destek Kirişi",icon:"🔩",tag:"core",desc:"Ağır bölme kapısının yükünü taşıyacak ana kiriş. (Palanga veya Hidrolik)"},
-  pulley:{name:"Ağır Yük Makarası",icon:"⚙️",tag:"solA",desc:"Üst kirişten halat çekmek için 3x tork sağlayan makara. (Çözüm A: Palanga)"},
-  cable:{name:"Çelik Halat",icon:"🧵",tag:"solA",desc:"Yüksek gerilimli çelik halat. (Bölüm 1 Palanga / Bölüm 2 Tambur)"},
-  jack:{name:"Hidrolik Kriko",icon:"🔧",tag:"solB",desc:"Kapının altına yerleşip dikey kaldırma gücü uygular. (Çözüm B: Hidrolik)"},
-  hose:{name:"Yüksek Basınç Hortumu",icon:"➰",tag:"solB",desc:"Krikoyu güverte hidrolik hattına bağlar. (Çözüm B: Hidrolik)"},
-  rustchain:{name:"Korozyonlu Zincir",icon:"⛓️",tag:"trap",desc:"Tuzlu sudan paslanmış eski zincir. Ağır yük altında kopma riski yüksek."},
-  bolts:{name:"Yedek Cıvata Kutusu",icon:"📦",tag:"misc",desc:"Standart M12 cıvatalar. Kapı kaldırmada işine yaramaz ama çantada yer tutar."},
-  emptyo2:{name:"Boş Oksijen Tüpü",icon:"🧪",tag:"misc",desc:"Basınç göstergesi sıfırda. İşe yaramaz."},
-  fuse:{name:"Yedek 40A Sigorta",icon:"🔌",tag:"bonus",desc:"Bölüm 1'de şart değil; yanına alırsan Bölüm 2'de güç kaybını azaltır!"},
-  motor:{name:"Yardımcı Kaldırma Motoru",icon:"🔋",tag:"core",desc:"Basınç koridorundaki tamburu çevirmek için kompakt elektrik motoru."},
-  weight:{name:"Dökme Karşı Ağırlık",icon:"⬛",tag:"core",desc:"Kapı rayını dengeleyen ağır blok."},
-  cell:{name:"Güç Hücresi",icon:"⚡",tag:"core",desc:"Şarjı dolu acil durum güç ünitesi."},
-  wornbelt:{name:"Aşınmış V-Kayışı",icon:"⭕",tag:"trap",desc:"Çatlak kauçuk kayış. Ağır tamburda kaydırır."},
-  cap:{name:"Yedek Kapasitör",icon:"🔋",tag:"bonus",desc:"Enerji paneline takılırsa güç tüketimini %45'ten %30'a düşürür!"}
+  beam:{name:"Çelik Destek Kirişi",icon:"🔩",desc:"Kalın profil çelik kiriş. Ağır yükleri ve baskıyı taşıyacak kadar sağlam."},
+  pulley:{name:"Ağır Yük Makarası",icon:"⚙️",desc:"Dökme çelik kasnaklı yük makarası. Rulmanları yağlı, rahat dönüyor."},
+  cable:{name:"Çelik Halat",icon:"🧵",desc:"Örgülü kalın çelik halat, kilitli kancaları sağlam duruyor."},
+  jack:{name:"Hidrolik Kriko",icon:"🔧",desc:"5 ton kapasiteli kompakt silindir kriko. Alt bağlantı valfi açık."},
+  hose:{name:"Yüksek Basınç Hortumu",icon:"➰",desc:"Çelik örgülü hidrolik hortum. Sızdırmaz rekorları eksiksiz."},
+  rustchain:{name:"Paslı Demir Zincir",icon:"⛓️",desc:"Tuzlu su yemiş eski zincir. Baklalarında derin korozyon ve çatlaklar var."},
+  bolts:{name:"M12 Cıvata Kutusu",icon:"📦",desc:"Karışık boyutlarda standart montaj cıvatası ve somunlar."},
+  emptyo2:{name:"Oksijen Tüpü",icon:"🧪",desc:"Acil solunum tüpü. Üstündeki basınç ibresi sıfırda duruyor."},
+  fuse:{name:"40A Yedek Sigorta",icon:"🔌",desc:"Yüksek akım hattı için sağlam sigorta kartuşu. Camı temiz, yanık izi yok."},
+  motor:{name:"Yardımcı Kaldırma Motoru",icon:"🔋",desc:"Kompakt 24V elektrik motoru. Dişli mili sorunsuz dönüyor."},
+  weight:{name:"Dökme Karşı Ağırlık",icon:"⬛",desc:"Ray kılavuzuna oturan ağır dökme demir denge bloğu."},
+  cell:{name:"Acil Güç Hücresi",icon:"⚡",desc:"Şarj göstergesi yeşil yanan yedek lityum güç ünitesi."},
+  wornbelt:{name:"Eski V-Kayışı",icon:"⭕",desc:"Yüzeyi kurumuş ve çatlamış kauçuk aktarım kayışı."},
+  cap:{name:"Yedek Kapasitör",icon:"🔋",desc:"Yüksek gerilim regülatör kapasitörü. Güç panosu yuvasına uygun."},
+  caliper:{name:"Dijital Kumpas",icon:"📏",desc:"Mil ve yatak çapı ölçmeye yarayan hassas çelik kumpas."},
+  multimeter:{name:"Dijital Multimetre",icon:"📟",desc:"Gerilim ve akım yükü ölçen el tipi test cihazı. Pili dolu."},
+  bearing:{name:"Rulman Bileziği",icon:"⚙️",desc:"Eski bir milden sökülmüş, bilyaları dağılmış çelik yatak bileziği."},
+  copper:{name:"Bakır İletken Bobini",icon:"🧵",desc:"İnce kesitli sarılı bakır tel. Düşük akımlı sinyal devreleri için."},
+  sealant:{name:"Sızdırmazlık Macunu",icon:"🧴",desc:"Deniz tipi kauçuk bazlı yalıtım tüpü. Küçük boru sızıntıları için."},
+  sensor:{name:"Basınç Sensörü",icon:"📡",desc:"Sökülmüş analog manometre sensörü. Kablo ucu kesik."}
 };
 
 const DECKS=[
@@ -1398,31 +1444,24 @@ function renderContainerModal(){
     activeBox.ledMat.color.setHex(0x2a6648);
     return;
   }
-  list.innerHTML=activeBox.items.map((id,idx)=>{
+  list.innerHTML='<div style="font-size:11px;letter-spacing:.12em;color:var(--mut);margin:2px 0 8px">İÇİNDEKİLER · '+activeBox.items.length+' PARÇA</div>'+activeBox.items.map((id,idx)=>{
     const it=ITEMS[id];
-    const badge=it.tag==="bonus"?' <span style="color:var(--g);font-size:11px">[BONUS]</span>':(it.tag==="trap"?' <span style="color:#ff9466;font-size:11px">[HASARLI]</span>':"");
     return `<div class="lootRow">
-      <div class="lootInfo"><b>${it.icon} ${it.name}${badge}</b><small>${it.desc}</small></div>
+      <div class="lootInfo"><b>${it.icon} ${it.name}</b><small>${it.desc}</small></div>
       <button class="btn sm" data-idx="${idx}">ÇANTAYA AL</button>
     </div>`;
   }).join("");
   list.querySelectorAll("button").forEach(btn=>{
     btn.onclick=()=>{
       const idx=+btn.dataset.idx,id=activeBox.items[idx];
-      if(G.inv.length>=6){toast("Çantan dolu (6/6)! Tab ile gereksiz bir parçayı bırak.",3400);return}
+      if(G.inv.length>=6){toast("Çantan dolu (6/6)! Tab ile istemediğin bir parçayı bırakabilirsin.",3400);return}
       activeBox.items.splice(idx,1);
       G.inv.push(id);
       updInv();
       tone(680,.11,"sine",.14);
+      toast("Alındı: "+ITEMS[id].name,2000);
       if(activeBox.onTake)activeBox.onTake(id);
       checkHazardTrigger();
-      // Mara radio feedback for non-engineer player!
-      if(id==="rustchain")bark("MARA","Dikkat et, o zincir tuzlu sudan çürümüş. Yükte kopar, onu kullanmayalım.");
-      else if(id==="emptyo2"||id==="bolts")bark("MARA","O parça kapıda işimize yaramaz ama çantanda yer varsa sen bilirsin.");
-      else if(id==="jack"||id==="hose")bark("MARA","Güzel buldun! Kiriş + Hidrolik Kriko + Basınç Hortumuyla da kapıyı alttan kaldırabiliriz.");
-      else if(id==="pulley"||id==="cable")bark("MARA","Harika. Kiriş + Makara + Çelik Halat birleşirse üstten palanga kurarız.");
-      else if(id==="fuse"||id==="cap")bark("MARA","Aferin, onu mutlaka sakla — ilerideki enerji panosunda gücü korur!");
-      else if(id==="wornbelt")bark("MARA","O kayış çatlamış, tamburu çevirmez. Bize çelik halat lazım.");
       G.chk&&G.chk();
       renderContainerModal();
     };
@@ -1440,8 +1479,8 @@ function setPower(v){S.power=cl(v,0,100);$("pv").textContent=Math.round(S.power)
 function updInv(){
   $("inv").innerHTML=G.inv.length
     ? G.inv.map(i=>{
-        const it=ITEMS[i],cls=it.tag==="bonus"?" bonus":(it.tag==="trap"?" trap":"");
-        return `<div class="sl${cls}">${it.icon} ${it.name}</div>`;
+        const it=ITEMS[i];
+        return `<div class="sl">${it.icon} ${it.name}</div>`;
       }).join("")
     : '<div class="sl" style="color:var(--mut)">Çanta boş — dolapları ara</div>';
 
@@ -1626,18 +1665,18 @@ function build1(){
   // === REALISTIC SOLID 3D SEARCHABLE CONTAINERS (DECK 1) ===
   addContainer({
     id:"c_rack",type:"crate",x:8.2,z:-5.7,rot:0,w:1.8,h:.95,d:.95,crateHex:"#323c42",code:"STEEL-01",
-    title:"İskele Destek Sandığı",desc:"Ağır bakım malzemeleri ve taşıyıcı parçalar.",
-    items:["beam","bolts"]
+    title:"İskele Destek Sandığı",desc:"Ağır bakım malzemeleri ve ölçüm aletleri.",
+    items:["beam","bolts","caliper"]
   });
   addContainer({
     id:"c_winch",type:"winch_wreck",x:13.6,z:5.4,rot:Math.PI,w:1.3,h:1.15,d:.85,bodyColor:0x2d3a42,
     title:"Arızalı Servis Vinci",desc:"Dış kapağı gevşemiş eski güverte vinci.",
-    items:["pulley"]
+    items:["pulley","bearing"]
   });
   addContainer({
     id:"c_cargo4",type:"crate",x:3.2,z:5.2,rot:Math.PI,w:1.35,h:1.05,d:.95,crateHex:"#3b3528",code:"HALAT-04",
-    title:"Kargo Sandığı #04",desc:"Bağlama halatları ve eski zincirler.",
-    items:["cable","rustchain"]
+    title:"Kargo Sandığı #04",desc:"Bağlama halatları, eski zincirler ve yalıtım malzemesi.",
+    items:["cable","rustchain","sealant"]
   });
   addContainer({
     id:"c_locker_red",type:"locker",x:14.2,z:-6.1,rot:0,w:1.05,h:1.95,d:.68,bodyColor:0x4a2222,doorHex:"#632828",stripeHex:"#e0a332",code:"HYD-02",
@@ -1646,20 +1685,20 @@ function build1(){
   });
   addContainer({
     id:"c_locker_navy",type:"locker",x:4.4,z:-6.1,rot:0,w:1.05,h:1.95,d:.68,bodyColor:0x1d3142,doorHex:"#254157",stripeHex:"#43e3ff",code:"ENG-09",
-    title:"Acil Servis Dolabı",desc:"Basınç hortumları ve elektrik sigortaları.",
-    items:["hose","fuse"]
+    title:"Acil Servis Dolabı",desc:"Basınç hortumları, sigortalar ve elektrik test aletleri.",
+    items:["hose","fuse","multimeter"]
   });
   addContainer({
     id:"c_old_case",type:"crate",x:16.2,z:5.4,rot:Math.PI,w:1.1,h:.85,d:.8,crateHex:"#2b3630",code:"O2-RES",
-    title:"Eski Ekipman Kasası",desc:"Etiketi solmuş acil solunum kutusu.",
-    items:["emptyo2"]
+    title:"Eski Ekipman Kasası",desc:"Etiketi solmuş acil solunum ve kablo kutusu.",
+    items:["emptyo2","copper"]
   });
 
   // Interior Maintenance Bay furniture (solid!)
   addContainer({
     id:"c_bay_locker",type:"locker",x:30.6,z:-4.45,rot:0,w:1.3,h:1.95,d:.72,bodyColor:0x1f3640,doorHex:"#284854",stripeHex:"#ffb347",code:"BAKIM",
-    title:"İç Bakım Dolabı",desc:"Alt güverte kapı aktarım parçaları.",
-    items:["motor","weight"],
+    title:"İç Bakım Dolabı",desc:"Alt güverte kapı aktarım parçaları ve yedek sensörler.",
+    items:["motor","weight","sensor"],
     onTake:()=>{if(!G.inv.includes("motor")||!G.inv.includes("weight"))return;F.lock=1;checkBayGoal()}
   });
 
@@ -1675,11 +1714,12 @@ function build1(){
   npcIlyas=spawnNPC({spKey:"ILYAS",glbName:"ilyas",label:"İLYAS DEMİR · TEKNİSYEN",tagColor:"#d4a86a",x:27.6,z:3.3,rot:-Math.PI*.75,suit:0x2d574f,pants:0x1c2529,skin:"#b37e61",hair:0x1a1715,beard:true,hatColor:0xe8b82e});
   npcEce=spawnNPC({spKey:"ECE",glbName:"ece",label:"ECE YALIN · GÜVENLİK",tagColor:"#9ed8ff",x:33.2,z:3.2,rot:-Math.PI*.85,suit:0x2d3e4f,pants:0x19222b,skin:"#d9a68b",hair:0x1f1822,female:true});
 
-  // Interactions
+  // Interactions (Natural, tense spoken Turkish — Passenger + Chief Engineer Mara)
   addIA(20.4,0,"İncele: çöken bölme kapısı",async()=>{
     await say([
-      ["MARA","Kapı hidrolik kilit yüzünden sıkışmış. Tek başına itilmez — mekanik destek şart."],
-      ["MARA","İki yolun var: Ya Çelik Kiriş + Makara + Halat ile üstten PALANGA kur, ya da Çelik Kiriş + Hidrolik Kriko + Basınç Hortumu ile alttan kaldır!"]
+      ["PLAYER","Kapı yerinden bile oynamıyor, bir ton vardır bu."],
+      ["MARA","Biliyorum, omuzla açılmaz. İki şansımız var: ya üstteki çapa halkasına Kiriş, Makara ve sağlam bir Çelik Halat bağlayıp vinçle çekeceğiz..."],
+      ["MARA","...ya da yine Çelik Kirişi destek yapıp Hidrolik Kriko ve Basınç Hortumuyla alttan kaldıracağız. Etraftaki dolaplara bak, hangisini tamamlarsan olur."]
     ]);
     F.insp=1;updateCh1Goal();
   },2.4,()=>!F.open);
@@ -1691,18 +1731,17 @@ function build1(){
     if(!F.ilyasTalk){
       F.ilyasTalk=1;
       await say([
-        ["ILYAS","Bekle! WARDEN güvenliği değilsin, değil mi?"],
-        ["PLAYER","Yolcuyum. Mara'yla kapıyı açtık. Burada neler oluyor?"],
-        ["ILYAS","Kilitlenmeden hemen önce biri WARDEN çekirdeğine üst güverte kartıyla girdi. Kaza değil bu!"],
-        ["MARA","İlyas, kapı ağzını kolla — biz terminale bakıp çıkacağız."]
+        ["ILYAS","Dur, yaklaşma! Güvenlikten değilsin, değil mi?"],
+        ["PLAYER","Sakin ol, yolcuyum. Mara'yla kapıyı yeni açtık. Burada ne dönüyor?"],
+        ["ILYAS","Elektrikler gitmeden iki dakika önce biri WARDEN odasına girdi. Üst güverte kartı okuttu, sonra bütün kapılar üstümüze kapandı. Arıza falan değil bu!"],
+        ["MARA","İlyas, derin nefes al. Kapı ağzını kolla, kimse gelirse haber ver."]
       ]);
       collectClue("crew_badge");
-      // Alive post-talk behavior: Ilyas walks to guard the opened airlock doorway!
       commandNPC(npcIlyas,22.8,2.1,"guard",-Math.PI/2);
       toast("İlyas kapı ağzında nöbete geçti.",2600);
       checkBayGoal();
     }else{
-      await say([["ILYAS","Dış güverte şimdilik sakin. Acele edin, WARDEN devriyeyi kapatmadı."]]);
+      await say([["ILYAS","Dış güverte şimdilik boş. Siz işinizi bitirin, gözüm kapıda."]]);
     }
   },2.6,()=>F.open);
 
@@ -1710,17 +1749,16 @@ function build1(){
     if(!F.eceTalk){
       F.eceTalk=1;
       await say([
-        ["ECE","Gemi güvenliğinden Ece. Bize 'tahliye başladı' dediler, hemen ardından kameralar 12 dakika silindi."],
-        ["PLAYER","Kameraları WARDEN mı sildi?"],
-        ["ECE","Hayır — ekranda insan erişim anahtarı göründü. Masadaki 02:14 vardiya kaydını dinle, ben de hatları tarayayım."]
+        ["ECE","Gemi güvenliğinden Ece. Bize 'tahliye başladı' diye mesaj geçtiler ama hemen ardından koridor kameraları on iki dakika boyunca silindi."],
+        ["PLAYER","Gemi bilgisayarı kendi kendine mi sildi yani?"],
+        ["ECE","Hayır, ekranda insan girişi vardı. Masadaki vardiya kaydını dinle, ne demek istediğimi duyacaksın. Ben de hatları tarıyorum."]
       ]);
       collectClue("camera_gap");
-      // Alive post-talk behavior: Ece walks to comms console and works on it!
       commandNPC(npcEce,26.6,-3.1,"work",Math.PI);
       toast("Ece haberleşme masasına geçip kayıtları tarıyor.",2800);
       checkBayGoal();
     }else{
-      await say([["ECE","02:14–02:26 arası tüm koridor görüntüleri merkezden silinmiş."]]);
+      await say([["ECE","02:14 ile 02:26 arası bomboş. Biri o on iki dakikayı bilerek yok etmiş."]]);
     }
   },2.6,()=>F.open);
 
@@ -1728,8 +1766,9 @@ function build1(){
     if(!F.shiftAudio){
       F.shiftAudio=1;
       await say([
-        ["KAYIT","Saat 02:14. Tahliye sireni çalmadı ama köprüüstünden 'tahliye tamamlandı' raporu geçildi. Yolcular içeride!"],
-        ["MARA","Dış dünyaya gemiyi boşalttık diye yalan söylemişler..."]
+        ["KAYIT","...saat 02:14. Tahliye sireni hiç çalmadı ama köprüüstünden 'tahliye tamamlandı' raporu geçildi! Yolcular hâlâ içeride, kimse bizi duymuyor mu?!"],
+        ["PLAYER","Dışarıya herkesi kurtardık diye yalan söylemişler..."],
+        ["MARA","Ve biz burada kilitliyiz. Doğu ucundaki terminale bakalım."]
       ]);
       collectClue("shift_audio");
       checkBayGoal();
@@ -1769,14 +1808,6 @@ function checkBayGoal(){
 }
 
 async function anchorCh1(){
-  // Trap check: rusty chain!
-  if(invHas("rustchain")&&!invHas("cable")&&!invHas("hose")&&!F.k&&!F.h){
-    await say([
-      ["MARA","Dur, o paslı zinciri bağlama! Tuzlu su yemiş, kapı yükünde kopar ve üstüne düşer."],
-      ["MARA","Kargo sandığında sağlam Çelik Halat ya da servis dolabında Basınç Hortumu bul."]
-    ]);
-    return;
-  }
   let added=0;
   if(!F.b&&invHas("beam")){invDel("beam");F.b=1;RG.beam.visible=true;added++;clank()}
   // Solution A pieces
@@ -1793,12 +1824,20 @@ async function anchorCh1(){
     G.ch1Method=okA?"Palanga (Üst Vinç)":"Hidrolik Kriko";
     RG.winchLamp.material=MAT.cyan;
     tone(740,.2,"sine",.18);
-    toast(G.ch1Method+" düzeneği kilitlendi! Şimdi kaldırma kolunu çek.",4200);
-    bark("MARA","Harika iş çıkardın! Şimdi sağdaki kaldırma kolunu çalıştır.");
+    toast(G.ch1Method+" düzeneği kuruldu! Şimdi kaldırma kolunu çek.",4200);
+    bark("MARA","Tamamdır, yük oturdu! Şimdi sağdaki kaldırma kolunu çek.");
   }else if(added){
-    toast("Parça monte edildi. Kalan parçalar için dolaplara bak.",3400);
+    toast("Parça yerine oturtuldu. Eksik parçalar için dolapları ara.",3400);
+  }else if(invHas("rustchain")&&!F.k&&!F.h){
+    await say([
+      ["PLAYER","Elimde şu eski zincir var, bununla çekemez miyiz?"],
+      ["MARA","Sakın bağlama! Baklaları tuzlu sudan çürümüş, yük bindiği an kopup yüzüne patlar. Sağlam bir çelik halat ya da basınç hortumu bul."]
+    ]);
+  }else if(G.inv.some(i=>["bolts","caliper","bearing","sealant","emptyo2","copper","multimeter","fuse"].includes(i))){
+    bark("MARA","Elindekiler bu tonlarca kapıyı kaldırmaz. Bize Çelik Kiriş ve ya Makara+Halat ya da Hidrolik Kriko+Hortum lazım.");
+    toast("Elindeki aletler bu çapa noktasına uymuyor.",3600);
   }else{
-    toast("Eksik parça! (Kiriş+Makara+Halat) veya (Kiriş+Kriko+Hortum) topla.",4200);
+    toast("Eksik parça! (Kiriş+Makara+Halat) veya (Kiriş+Kriko+Hortum) bul.",4000);
   }
   updateCh1Goal();
 }
@@ -1830,9 +1869,9 @@ async function winchCh1(){
   cine={p:V(20.6,1.8,-2.4),l:V(24.2,1.5,0)};
   await wait(1.5);
   await say([
-    ["MARA","Sonunda! Sıradan bir yolcu için fena mühendislik sayılmaz, {AD}."],
-    ["PLAYER","Senin tarifin olmasa açamazdım. Üst güvertedeki yolcular nerede?"],
-    ["MARA","Bilmiyorum. Ama içeride iki personel daha var — önce onlarla konuşup Doğu Terminali'ne bakalım."]
+    ["MARA","Sonunda nefes alabildim! Hayatımda ilk kez bir yolcuya vinç kurdurdum, fena iş çıkarmadın {AD}."],
+    ["PLAYER","Ellerim hâlâ titriyor... Üst güvertedeki yolcular nerede, neden kimse yok?"],
+    ["MARA","İçeride iki ekip arkadaşım daha var. Önce onlara ne gördüklerini soralım, sonra doğu terminaline bakarız."]
   ]);
   cine=null;F.mara=1;MS.mode="follow";
   checkBayGoal();
@@ -1849,13 +1888,13 @@ async function term1(){
   cine=null;
 
   await say([
-    ["PLAYER","Mara... Kapatma emrinde senin adın yazıyor."],
-    ["MARA","Biliyorum. Ama o saatte ben üç kat aşağıdaki pompa odasındaydım — bunu kanıtlayacağım."],
-    ["PLAYER","Şimdi sana güvenmek zorundayım çünkü yolu sadece sen biliyorsun."]
+    ["PLAYER","Bir saniye... Mara, kapıları kilitleyen kayıtta senin adın yazıyor."],
+    ["MARA","Biliyorum, ekrana bakınca korkunç duruyor. Ama o saatte ben üç kat aşağıdaki pompa odasındaydım, arıza açıyordum!"],
+    ["PLAYER","Beni az önce kapının önüne sen yönlendirdin... Sana nasıl güveneceğim?"]
   ]);
-  const c=await pick(["Şimdilik sana inanıyorum, aşağı inelim.","Gözüm üzerinde olacak, bunu açıklayacaksın."]);
-  if(c===0){S.trust++;await say([["MARA","Teşekkürler {AD}. Basınç koridorunda zaman damgamı kendin göreceksin."]])}
-  else{S.doubt++;await say([["MARA","Haklısın, yerinde olsam ben de şüphelenirdim. İnelim ve gerçeği gör."]])}
+  const c=await pick(["Şimdilik sana inanıyorum, ama aşağıda kanıtını göreceğim.","Sana güvenmiyorum; sadece çıkış için mecburum."]);
+  if(c===0){S.trust++;await say([["MARA","Teşekkürler {AD}. Aşağıdaki basınç koridorunda zaman damgam hâlâ panoda duruyordur, gözünle gör."]])}
+  else{S.doubt++;await say([["MARA","Haklısın, yerinde olsam ben de şüphelenirdim. İnelim, gerçeği kendi gözünle gör."]])}
   save();setMara();
   await complete(1);
 }
@@ -1938,18 +1977,18 @@ function build2(){
   // === SOLID 3D SEARCHABLE CONTAINERS (CORRIDOR) ===
   addContainer({
     id:"c2_locker",type:"locker",x:6.8,z:-1.92,rot:0,w:1.05,h:1.85,d:.62,bodyColor:0x213545,doorHex:"#2a4457",stripeHex:"#ffb347",code:"KDR-01",
-    title:"Koridor Bakım Dolabı",desc:"Tambur halatları ve eski kayışlar.",
-    items:["cable","wornbelt"]
+    title:"Koridor Bakım Dolabı",desc:"Tambur halatları, eski kayışlar ve sökülmüş rulmanlar.",
+    items:["cable","wornbelt","bearing"]
   });
   addContainer({
     id:"c2_panel",type:"locker",x:14.4,z:1.92,rot:Math.PI,w:.95,h:1.7,d:.58,bodyColor:0x1b3b3d,doorHex:"#225254",stripeHex:"#43e3ff",code:"PWR-07",
-    title:"Acil Güç Dolabı",desc:"Yedek batarya ve güç hücresi yuvası.",
-    items:["cell"]
+    title:"Acil Güç Dolabı",desc:"Yedek güç hücresi ve hat ölçüm cihazları.",
+    items:["cell","multimeter"]
   });
   addContainer({
     id:"c2_cap",type:"crate",x:10.0,z:-1.85,rot:0,w:1.1,h:.8,d:.72,crateHex:"#2a3b34",code:"CAP-30",
-    title:"Yedek Parça Sandığı",desc:"Enerji verimliliği için yedek kapasitör.",
-    items:["cap"]
+    title:"Yedek Parça Sandığı",desc:"Elektrik bileşenleri, bakır tel ve yalıtım macunu.",
+    items:["cap","copper","sealant"]
   });
 
   // Alive NPCs in Crew Shelter
@@ -1961,8 +2000,8 @@ function build2(){
   addIA(4.5,-1.5,"İncele: pompa odası zaman çizelgesi",async()=>{
     collectClue("pump_stamp");
     await say([
-      ["MARA","Bak işte! Kapatma emri basıldığı saniye pompa odasında arıza açmışım."],
-      ["PLAYER","Yani kartın kopyalanmış — delil panosunda (J) bunu kapatma kaydıyla eşleştirebilirim."]
+      ["MARA","Bak işte! Kapatma emri basıldığı saniye ben pompa odasında arıza açmışım."],
+      ["PLAYER","Demek kartını kopyalamışlar... Delil panosunda (J) bunu kapatma kaydıyla yan yana koyabilirim."]
     ]);
   },2.1,()=>!foundClues.includes("pump_stamp"));
 
@@ -1972,64 +2011,64 @@ function build2(){
   addIA(26.5,0,"İncele: elle sabitlenmiş basınç vanası",async()=>{
     collectClue("pressure_trace");
     await say([
-      ["PLAYER","Vana mekanik pimle kilitlenmiş — arıza değil, kasıtlı."],
-      ["MARA","Biri içeriden çıkışı bilerek tıkamış."]
+      ["PLAYER","Mara, şuna bak — bu vana kendiliğinden bozulmamış, demir pimle kilitlenmiş."],
+      ["MARA","Biri içeriden çıkışı bilerek tıkamış. Yalnız değiliz."]
     ]);
   },2.2,()=>F.door&&!foundClues.includes("pressure_trace"));
 
-  // Shelter NPC Interactions (each moves to an active role after talking!)
+  // Shelter NPC Interactions
   addIA(32.0,4.3,"Konuş: Dr. Selin Aras",async()=>{
     if(!F.selinTalk){
       F.selinTalk=1;
       await say([
-        ["SELIN","Dr. Selin Aras. Tahliye listesinde adımı sildiler çünkü gerçeği gördüm."],
-        ["PLAYER","Üst güvertedeki yolcular nerede?"],
-        ["SELIN","Kayıp görünen yolcular ve uzmanlar Alt Güverte-3'e sevk edildi. BLACK CURRENT bunu gizlemek için çıkarıldı."]
+        ["SELIN","Şükürler olsun, canlı birileri! Ben gemi doktoru Selin. Beni tahliye edilmiş göstermişler ama kimse filikalara binmedi."],
+        ["PLAYER","Üst güvertedeki yolcular nerede o zaman?"],
+        ["SELIN","Hepsini ikinci bir listeyle Alt Güverte-3'e indirdiler. BLACK CURRENT dedikleri şey, bu insanları sistemde 'tahliye edildi' diye gizlemekmiş."]
       ]);
       collectClue("med_note");
       commandNPC(npcSelin,32.0,4.8,"work",0);
       toast("Dr. Selin kayıt masasında sevk listelerini inceliyor.",2800);
       checkCh2Goal();
-    }else await say([["SELIN","Emre'nin oksijen verileri aşağıda hâlâ yaşayanlar olduğunu doğruluyor."]]);
+    }else await say([["SELIN","Emre'nin oksijen verilerine bak, aşağıdakiler hâlâ nefes alıyor."]]);
   },2.8,()=>F.door);
 
   addIA(28.0,4.5,"Konuş: Emre Kaya",async()=>{
     if(!F.emreTalk){
       F.emreTalk=1;
       await say([
-        ["EMRE","Bizi gemi yöneticileri Alt Güverte-3'e indirmeye çalıştı, servis tüneline kaçtım."],
-        ["MARA","Yani aşağıdakiler hâlâ hayatta mı?"],
-        ["EMRE","Oksijen grafiğine bak — saatlerdir aşağıya tam kapasite hava basılıyor!"]
+        ["EMRE","Bizi aşağı, Alt Güverte-3'e indirmeye kalktılar. Ben servis tünelinden kaçıp buraya sığındım."],
+        ["MARA","Diğerleri hâlâ aşağıda mı Emre?"],
+        ["EMRE","Oksijen grafiğine bak — saatlerdir aşağıya tam kapasite hava basılıyor. Birileri orada hâlâ hayatta!"]
       ]);
       collectClue("oxygen_log");
       commandNPC(npcEmre,26.6,5.0,"work",-Math.PI/2);
       toast("Emre yaşam destek basınç vanalarını kontrol ediyor.",2800);
       checkCh2Goal();
-    }else await say([["EMRE","Alt Güverte-3'e hava akışı hâlâ sabit."]]);
+    }else await say([["EMRE","Alt Güverte-3'e hava akışı hâlâ kesilmedi, yaşıyorlar."]]);
   },2.8,()=>F.door);
 
   addIA(36.2,4.4,"Konuş: Kerem Arslan",async()=>{
     if(!F.keremTalk){
       F.keremTalk=1;
       await say([
-        ["KEREM","Güvenlik amiri Kerem. Tahliye öncesi iki yöneticinin WARDEN konsoluna kart okuttuğunu gördüm."],
-        ["PLAYER","Kart numarasını hatırlıyor musun?"],
-        ["KEREM","Son dört hanesi 7714'tü. Kapı ağzını ben tutuyorum — siz doğu terminalini açın."]
+        ["KEREM","Güvenlik amiri Kerem. Kapılar kilitlenmeden hemen önce iki yöneticinin WARDEN konsoluna kart bastığını kendi gözümle gördüm."],
+        ["PLAYER","Kim olduklarını görebildin mi?"],
+        ["KEREM","Karanlıktı ama okuttukları kartın son dört hanesi ekranda kaldı: 7714. Kapı ağzını tutuyorum, siz doğu terminaline bakın."]
       ]);
       collectClue("security_witness");
       commandNPC(npcKerem,36.6,2.2,"guard",-Math.PI*.75);
       toast("Kerem sığınak girişinde nöbet pozisyonuna geçti.",2800);
       checkCh2Goal();
-    }else await say([["KEREM","7714 nolu kartı unutma — tüm düğüm onda."]]);
+    }else await say([["KEREM","7714 nolu kartı unutmayın. Her şey onun üstüne kayıtlı."]]);
   },2.8,()=>F.door);
 
   addIA(39.8,0,"Oku: Ana Kontrol Terminali",term2,2.4,()=>F.door);
 
   CTX.push({x:7,z:0,r:10,fn:async()=>{
     await say([
-      ["MARA","Önümüzdeki basınç kapısı kilitli. Koridordaki dolaplardan Çelik Halat ve Güç Hücresi bul."],
-      ["PLAYER","Peki bu kapıyı açınca gemi gücü ne olacak?"],
-      ["MARA","Güç düşecek. Eğer yedek sigorta ya da kapasitör bulursan kaybı azaltabiliriz."]
+      ["MARA","İlerideki basınç kapısı mühürlü. Dolaptan getirdiğimiz Motor ve Karşı Ağırlığın yanına bir Çelik Halat, panoya da bir Güç Hücresi lazım."],
+      ["PLAYER","Bu kapıyı açınca elektrik tamamen kesilmez, değil mi?"],
+      ["MARA","Güç epey düşecek. Dolaplarda sağlam bir sigorta ya da kapasitör bulursan panodaki kaybı biraz kurtarırız."]
     ]);
     checkCh2Goal();
   }});
@@ -2055,7 +2094,7 @@ function checkCh2Goal(){
 
 async function liftCh2(){
   if(invHas("wornbelt")&&!invHas("cable")&&!F.k){
-    bark("MARA","O aşınmış kayış tamburu çevirmez! Koridor Bakım Dolabı'ndan çelik halatı al.");
+    bark("MARA","O çatlak kayış ağır tamburda kaydırır! Bakım dolabındaki çelik halatı kullan.");
     return;
   }
   const slots=[["motor","m"],["cable","k"],["weight","w"]];
@@ -2076,14 +2115,24 @@ async function liftCh2(){
 
 async function panelCh2(){
   if(F.door){toast("Basınç kapısı zaten açık.");return}
+  // Optional Multimeter diagnostic readout!
+  if(invHas("multimeter")&&!F.meterRead){
+    F.meterRead=1;
+    tone(920,.1,"sine",.12);
+    const hasBonusNow=invHas("fuse")||invHas("cap");
+    await say([
+      ["SISTEM","MULTİMETRE ÖLÇÜMÜ: Pano hattı 240V aktif. Doğrudan bağlantıda güç düşüşü −%45; Yedek Sigorta veya Kapasitör takılırsa −%30."],
+      ["MARA",hasBonusNow?"İyi ki ölçtün — elindeki yedek parça devreyi kurtaracak!":"Yedek parça sandığında bir kapasitör varsa onu alırsan ışıkları kurtarırız."]
+    ]);
+  }
   if(!F.liftOK){toast("Önce Kaldırma Ünitesi'ne Motor + Halat + Karşı Ağırlığı tak.",3800);return}
   if(!invHas("cell")){toast("Güç Hücresi eksik! Koridordaki Acil Güç Dolabı'nı ara.",3800);return}
 
   const hasBonus=invHas("fuse")||invHas("cap");
   const cost=hasBonus?30:45;
   const label=hasBonus
-    ? `Güç hücresini bağla (−${cost}% güç · Yedek Sigorta/Kapasitör sayesinde tasarruf!)`
-    : `Güç hücresini bağla (−${cost}% güç · havalandırma durur, ışıklar kısılır)`;
+    ? `Güç hücresini bağla (−${cost}% güç · Sigorta/Kapasitör ile dengeleme)`
+    : `Güç hücresini bağla (−${cost}% güç · havalandırma kısılır, ışıklar düşer)`;
   const c=await pick([label,"Vazgeç"]);
   if(c!==0)return;
 
@@ -2108,7 +2157,7 @@ async function panelCh2(){
   });
   dC.forEach(x=>x.on=false);shake=0;dLight.color.setHex(0x43e3ff);dLamp.material=MAT.cyan;
   tone(660,.25,"sine",.18);await wait(.4);cine=null;G.busy=Math.max(0,G.busy-1);
-  bark("MARA","İşte bu! Sığınaktaki ekip ve yolcularla konuşalım.");
+  bark("MARA","İşte bu! İçeride birileri var, gidip konuşalım.");
   checkCh2Goal();
 }
 
@@ -2124,10 +2173,10 @@ async function term2(){
 
   musicTension=0.95;tone(65,1.8,"sawtooth",.26);G.dim=.32;shake=.18;
   await say([
-    ["WARDEN","Yetkisiz yolcu tespit edildi. BLACK CURRENT karantinası devrede."],
-    ["MARA","WARDEN kendi başına yapmıyor — 7714 nolu yönetici kartıyla emri kilitlediler!"],
-    ["PLAYER","Oksijen grafiği aşağıda hâlâ canlılar olduğunu gösteriyor. Alt Güverte-3'e ineceğiz."],
-    ["MARA","Önce Delil Panosu'nda (J) topladığımız kanıtların çelişkilerini birleştir — sonra aşağı inelim."]
+    ["WARDEN","Yetkisiz yolcu tespit edildi. BLACK CURRENT karantinası yürürlükte. İtirazınız kayıt altına alınmayacaktır."],
+    ["MARA","Duydun mu?! WARDEN kontrolden çıkmamış — 7714 nolu kartla bunu birileri kasıtlı kilitlemiş!"],
+    ["PLAYER","Aşağıda hâlâ yaşayan insanlar var, burada duramayız. Alt Güverte-3'e ineceğiz."],
+    ["MARA","İnmeden önce Delil Panosu'nda (J) topladığımız çelişkileri birleştir, elimizde tam kanıt olsun."]
   ]);
   shake=0;musicTension=0.3;
   await openEvidence();
@@ -2154,7 +2203,8 @@ async function complete(n){
   if(!S.done.includes(n))S.done.push(n);
   save();G.busy=0;MS.mode="idle";setWP(null);$("hud").classList.remove("on");
   if(n===1){
-    $("cSum").innerHTML=`<b>Çözüm Yöntemin:</b> ${G.ch1Method||"Mekanik Kaldırma"}<br><b>Toplanan Kanıt:</b> ${foundClues.length} · <b>Çözülen Çelişki:</b> ${solvedMatches.length}/4<br>Bölüm 02'de basınç koridorunu aşarak kayıp yolcuların izini süreceksin.`;
+    G.mode="cc";syncMusicVolume();
+    $("cSum").innerHTML=`<b>Kullandığın Yöntem:</b> ${G.ch1Method||"Mekanik Kaldırma"}<br><b>Toplanan Kanıt:</b> ${foundClues.length} · <b>Yakalanan Çelişki:</b> ${solvedMatches.length}/4<br>Bölüm 02'de basınç koridorunu aşıp kayıp yolcuların izini süreceksin.`;
     only("cc");await fade(0,400);
   }else{
     G.mode="map";mapReturn="title";openMap();
@@ -2165,15 +2215,16 @@ async function startChapter(n){
   if(!canPlay(n)){toast("Bu güverte henüz kilitli.");return}
   initAudio();
   A=[];nx=null;pk=null;G.busy=0;G.paused=false;G.ch=n;G.mode="play";G.f={};F=G.f;G.dim=1;cine=null;shake=0;
+  syncMusicVolume();
   only(null);$("dlg").classList.remove("on");$("rec").classList.remove("on");
   await fade(1,450);
 
   if(n===1){
     foundClues=[];solvedMatches=[];G.inv=[];
   }else{
-    // Carry bonus fuse from Chapter 1 if player picked it up!
-    const keepFuse=G.inv.includes("fuse");
-    G.inv=keepFuse?["motor","weight","fuse"]:["motor","weight"];
+    // Carry helpful extras (40A fuse / multimeter) from Chapter 1 if player kept them!
+    const extras=G.inv.filter(x=>x==="fuse"||x==="multimeter");
+    G.inv=["motor","weight",...extras];
   }
   $("evCnt").textContent=foundClues.length;
   updInv();setPower(100);setMara();
@@ -2199,9 +2250,9 @@ async function startChapter(n){
     await banner("BÖLÜM 01","KARGO HAVA KİLİDİ");
     await say([
       ["MARA","{AD}, beni duyuyor musun? Ben Başmühendis Mara. Çöken bölme kapısının arkasında kaldım."],
-      ["PLAYER","Duyuyorum ama ben makineci değilim, sadece yolcuyum! Bu kapıyı nasıl açarım?"],
-      ["MARA","Merak etme, tek tek tarif edeceğim. Güvertedeki DOLAP ve SANDIKLARI ara — ihtiyacımız olmayan fazlalıklar da var, seçerek al."],
-      ["MARA","Önce kapıya ya da kırmızı hidrolik dolabına yaklaş."]
+      ["PLAYER","Duyuyorum ama ben sadece yolcuyum, bu makinelerden hiç anlamam! Bu kapıyı nasıl açacağım?"],
+      ["MARA","Sakin ol, adım adım tarif edeceğim. Güvertedeki dolap ve sandıkları karıştır; her gördüğünü alma, işine yarayacak sağlam parçaları seç."],
+      ["MARA","Önce kapıya bir bak ya da etraftaki dolaplardan başla."]
     ]);
     cine=null;
     updateCh1Goal();
@@ -2215,7 +2266,7 @@ async function startChapter(n){
 
 /* ==================== MAP & MENUS ==================== */
 let mapReturn="title",setBack="title";
-function openMap(){mapReturn=G.mode==="play"?"pause":"title";G.mode="map";$("hud").classList.remove("on");setWP(null);mapR();only("mapv");fade(0,220)}
+function openMap(){mapReturn=G.mode==="play"?"pause":"title";G.mode="map";syncMusicVolume();$("hud").classList.remove("on");setWP(null);mapR();only("mapv");fade(0,220)}
 function mapR(){
   const g=$("mg");g.innerHTML="";
   DECKS.forEach((name,i)=>{
@@ -2232,7 +2283,7 @@ function mapR(){
 }
 
 function toTitle(){
-  G.mode="title";G.paused=false;G.busy=0;A=[];cine=null;musicTension=0;
+  G.mode="title";syncMusicVolume();G.paused=false;G.busy=0;A=[];cine=null;musicTension=0;
   $("hud").classList.remove("on");$("dlg").classList.remove("on");setWP(null);
   PL.visible=false;MA.visible=false;build1();only("title");
   $("bCont").style.display=S.done.length?"":"none";fade(0,150);
@@ -2253,7 +2304,7 @@ $("bCont").onclick=()=>{initAudio();startChapter(S.done.includes(1)?2:1)};
 $("bMainMap").onclick=()=>{initAudio();openMap()};
 $("bSet").onclick=()=>{setBack="title";only("set")};
 $("bRst").onclick=()=>{S.done=[];S.trust=S.doubt=S.coop=0;save();$("bCont").style.display="none";toast("İlerleme sıfırlandı.")};
-$("bMapBack").onclick=()=>{if(mapReturn==="pause"){G.mode="play";G.paused=true;only("pause")}else toTitle()};
+$("bMapBack").onclick=()=>{if(mapReturn==="pause"){G.mode="play";G.paused=true;syncMusicVolume();only("pause")}else toTitle()};
 $("pRes").onclick=()=>{pause(false);requestLock()};
 $("pEv").onclick=()=>openEvidence();
 $("pMap").onclick=()=>openMap();
@@ -2276,9 +2327,13 @@ $("sv").oninput=e=>{S.vol=+e.target.value;if(SFX_G)SFX_G.gain.value=S.vol;save()
 $("smv").oninput=e=>{S.mvol=+e.target.value;save();syncMusicVolume()};
 $("smx").onchange=e=>{S.musicOn=e.target.checked;save();syncMusicVolume()};
 $("sbx").onchange=e=>{S.subs=e.target.checked;save()};
+$("menuPick").onchange=e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  initAudio();loadMenuMusicUrl(URL.createObjectURL(f),true);
+};
 $("mp3Pick").onchange=e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
-  initAudio();loadCustomMusicUrl(URL.createObjectURL(f));
+  initAudio();loadCustomMusicUrl(URL.createObjectURL(f),true);
 };
 
 /* ==================== INPUT (WASD + ARROWS + POINTER LOCK MOUSE-STEERING) ==================== */
@@ -2603,6 +2658,7 @@ PL.visible=false;MA.visible=false;
 build1();
 $("bCont").style.display=S.done.length?"":"none";
 setPower(100);updInv();syncMusicVolume();
+addEventListener("pointerdown",()=>initAudio(),{once:true});
 loop();
 setTimeout(()=>$("fade").style.opacity=0,200);
 </script>
