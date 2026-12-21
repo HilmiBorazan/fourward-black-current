@@ -118,6 +118,21 @@ h2{margin:0 0 8px;letter-spacing:.22em;color:var(--a);font-size:clamp(14px,2.2vw
 .evSolved{border:1px solid var(--g);background:rgba(62,224,137,.08);padding:10px 12px;margin:8px 0;border-radius:4px}
 .evSolved b{color:var(--g)}
 
+/* Large Security Monitor Overlay (transparent window over live scissor-rendered WebGL!) */
+#cctvModal{position:fixed;inset:0;z-index:26;display:none;align-items:center;justify-content:center;background:transparent;pointer-events:auto}
+#cctvModal.on{display:flex}
+#cctvFrame{width:min(88vw,1120px,calc(74vh * 16 / 9));background:#070d11;border:2px solid #2b4a56;border-radius:8px;box-shadow:0 0 0 9999px rgba(1,5,9,.88),0 0 60px rgba(62,224,137,.22),inset 0 0 0 1px rgba(110,255,180,.15);overflow:hidden;display:flex;flex-direction:column}
+#cctvBarTop{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:linear-gradient(90deg,#09141a,#0c1c17,#09141a);border-bottom:1px solid #1e3e36;font:700 12px Consolas,monospace;color:#a8e8c8;letter-spacing:.1em}
+#cctvBarTop .recDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b4a;margin-right:7px;box-shadow:0 0 8px #ff3b4a;animation:blinkDot 1s infinite}
+@keyframes blinkDot{0%,49%{opacity:1}50%,100%{opacity:.2}}
+#cctvCloseBtn{background:rgba(255,255,255,.06);border:1px solid #2e5950;color:#dceff5;padding:3px 10px;border-radius:3px;font:11.5px Consolas,monospace;cursor:pointer;letter-spacing:.06em}
+#cctvCloseBtn:hover{border-color:#43e3ff;color:#43e3ff}
+#cctvScreen{position:relative;width:100%;aspect-ratio:16/9;background:transparent;overflow:hidden}
+#cctvHudCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:transparent}
+#cctvBarBot{display:flex;align-items:center;gap:10px;padding:7px 14px;background:#071114;border-top:1px solid #1c3530;font:11px Consolas,monospace;color:#7ca89a}
+#cctvProg{flex:1;height:5px;background:#0f201c;border-radius:3px;overflow:hidden;border:1px solid #1e4238}
+#cctvProgFill{height:100%;width:0%;background:linear-gradient(90deg,#2ac97d,#43e3ff)}
+
 /* Record / Log */
 #rec{z-index:18;font-family:Consolas,monospace;color:#8cffb9}
 #rec .pn{border-color:#2f8f5a;max-width:640px;text-align:left;font-size:16px;line-height:1.65}
@@ -221,6 +236,23 @@ input[type=range]{width:100%;accent-color:var(--c)}
       </div>
     </div>
     <button class="btn" id="evidenceClose" style="margin-top:14px">OYUNA DÖN</button>
+  </div>
+</div>
+
+<div id="cctvModal" aria-hidden="true">
+  <div id="cctvFrame">
+    <div id="cctvBarTop">
+      <span><i class="recDot"></i>CAM-04 // WARDEN ÇEKİRDEK KONSOL · YEDEK B-02</span>
+      <button id="cctvCloseBtn" type="button">KAPAT [Esc]</button>
+    </div>
+    <div id="cctvScreen">
+      <canvas id="cctvHudCanvas" width="960" height="540"></canvas>
+    </div>
+    <div id="cctvBarBot">
+      <span id="cctvTimeTxt">02:14:04 / 02:14:22</span>
+      <div id="cctvProg"><div id="cctvProgFill"></div></div>
+      <span id="cctvStatusTxt">YEDEK KAYIT OYNATILIYOR</span>
+    </div>
   </div>
 </div>
 
@@ -1010,7 +1042,7 @@ function resetWorld(){
   if(W)sc.remove(W);
   W=new THREE.Group();sc.add(W);
   COL=[];IA=[];CTX=[];LT=[];BOB=[];NPCS=[];CONTAINERS=[];SL=null;DRIP=null;
-  cctvActive=false;tvScreenMesh=null;tvOverlayMesh=null;
+  cctvActive=false;cctvModalOpen=false;tvScreenMesh=null;tvOverlayMesh=null;archBox2B=null;maraTask=null;if($('cctvModal'))$('cctvModal').classList.remove('on');
 }
 
 function B(x0,x1,y0,y1,z0,z1,k="wall",solid=true){
@@ -1149,17 +1181,13 @@ function buildHuman(cfg){
   const collar=new THREE.Mesh(new THREE.CylinderGeometry(.125,.14,.09,14),suitM);
   collar.position.set(0,.73,0);upper.add(collar);
   if(!cfg.isPassenger){
-    const stripe=new THREE.Mesh(new THREE.BoxGeometry(.38,.04,.02),trimM);
-    stripe.position.set(0,.52,.175);upper.add(stripe);
-    const badge=new THREE.Mesh(new THREE.BoxGeometry(.09,.12,.02),new THREE.MeshStandardMaterial({color:0xdce8f0,roughness:.4}));
-    badge.position.set(.13,.56,.18);upper.add(badge);
-  }else{
-    // Clean civilian jacket (no protruding chest rods; subtle flat collar lapel)
-    const lapelL=new THREE.Mesh(new THREE.BoxGeometry(.065,.18,.012),bootM);
-    lapelL.position.set(-.055,.62,.152);lapelL.rotation.z=.22;upper.add(lapelL);
-    const lapelR=new THREE.Mesh(new THREE.BoxGeometry(.065,.18,.012),bootM);
-    lapelR.position.set(.055,.62,.152);lapelR.rotation.z=-.22;upper.add(lapelR);
+    // Flush crew trim band & small ID patch hugging the torso surface
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(.34,.032,.010),trimM);
+    stripe.position.set(0,.52,.153);upper.add(stripe);
+    const badge=new THREE.Mesh(new THREE.BoxGeometry(.075,.095,.008),new THREE.MeshStandardMaterial({color:0xdce8f0,roughness:.45}));
+    badge.position.set(.11,.57,.156);upper.add(badge);
   }
+  // Passenger jacket stays completely smooth and clean with zero protruding rods or bars.
 
   // Head pivot (can turn & nod independently!)
   const headGrp=new THREE.Group();headGrp.position.set(0,.75,0);upper.add(headGrp);
@@ -1357,16 +1385,31 @@ function animateHuman(g,speedRatio,dt,t,opts={}){
   }
 }
 
+function shortDisplayName(text){
+  const raw=(text||"").split("·")[0].trim().replace(/^DR\.\s*/i,"");
+  const first=raw.split(/\s+/)[0]||raw;
+  return first.charAt(0).toLocaleUpperCase("tr-TR")+first.slice(1).toLocaleLowerCase("tr-TR");
+}
+
 function addNameTag(parent,text,color="#43e3ff"){
-  const c=document.createElement("canvas");c.width=512;c.height=84;
+  const label=shortDisplayName(text);
+  const c=document.createElement("canvas");c.width=256;c.height=52;
   const g=c.getContext("2d");
-  g.fillStyle="rgba(4,14,22,.84)";g.fillRect(6,8,500,68);
-  g.strokeStyle=color;g.lineWidth=4;g.strokeRect(6,8,500,68);
-  g.font="bold 28px Bahnschrift,Arial,sans-serif";g.textAlign="center";g.textBaseline="middle";
-  g.fillStyle="#eef8fc";g.fillText(text,256,43);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
-  sp.scale.set(2.05,.34,1);sp.position.set(0,2.22,0);sp.renderOrder=20;
+  g.clearRect(0,0,c.width,c.height);
+  g.font="600 28px Bahnschrift,Segoe UI,Arial,sans-serif";
+  g.textAlign="center";g.textBaseline="middle";
+  const tw=g.measureText(label).width;
+  // Subtle tiny colored dot + frameless text with soft drop-shadow (no bulky box!)
+  g.shadowColor="rgba(0,0,0,0.92)";g.shadowBlur=7;g.shadowOffsetY=1;
+  g.fillStyle=color;
+  g.beginPath();g.arc(128-tw/2-12,26,4.5,0,Math.PI*2);g.fill();
+  g.fillStyle="rgba(238,248,252,0.96)";
+  g.fillText(label,128+6,27);
+  const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:0,depthTest:true,depthWrite:false}));
+  sp.scale.set(.86,.18,1);sp.position.set(0,2.08,0);sp.visible=false;
   parent.add(sp);
+  parent.userData.nameSprite=sp;
   return sp;
 }
 
@@ -2292,95 +2335,105 @@ async function term2(){
   await enterElectronicsRoom(false);
 }
 
-/* ==================== LIVE 3D CCTV ENGINE (MASKED VILLAIN IN FRONT-MAN STYLE) ==================== */
+/* ==================== LIVE 3D CCTV ENGINE (FRONT-MAN MASK + LARGE MONITOR OVERLAY) ==================== */
 let cctvRT=null,cctvScene=null,cctvCam=null,cctvOverlayCanvas=null,cctvOverlayCtx=null,cctvOverlayTex=null;
+let cctvBigCanvas=null,cctvBigCtx=null,cctvModalOpen=false,cctvPlayResolve=null;
 let cctvActive=false,cctvMode="off",cctvTime=0,cctvVillain=null,cctvConsoleMat=null,cctvRedLight=null,cctvCardMesh=null;
 let cctvStepFlags={};
 
 function buildMaskedVillain(){
   const root=new THREE.Group();
-  const coatM=new THREE.MeshStandardMaterial({color:0x11151b,roughness:.78,metalness:.14});
-  const hoodM=new THREE.MeshStandardMaterial({color:0x0e1217,roughness:.85,metalness:.08,side:THREE.DoubleSide});
-  const gloveM=new THREE.MeshStandardMaterial({color:0x0a0d11,roughness:.45,metalness:.25});
-  // Front-Man style matte black angular faceted mask material
-  const maskM=new THREE.MeshStandardMaterial({color:0x181c22,roughness:.26,metalness:.62,flatShading:true});
-  const maskEdgeM=new THREE.MeshStandardMaterial({color:0x2b333d,roughness:.22,metalness:.75,flatShading:true});
-  const slitM=new THREE.MeshBasicMaterial({color:0x020406});
+  const coatM=new THREE.MeshStandardMaterial({color:0x101419,roughness:.78,metalness:.14});
+  const hoodM=new THREE.MeshStandardMaterial({color:0x0a0d12,roughness:.88,metalness:.06,side:THREE.DoubleSide});
+  const gloveM=new THREE.MeshStandardMaterial({color:0x090c10,roughness:.42,metalness:.28});
+  // Squid-Game Front-Man style matte-metallic faceted black mask (catches cold emerald/silver edge light!)
+  const maskM=new THREE.MeshStandardMaterial({color:0x1b2129,roughness:.24,metalness:.76,flatShading:true});
+  const maskEdgeM=new THREE.MeshStandardMaterial({color:0x323c48,roughness:.20,metalness:.86,flatShading:true});
+  const slitM=new THREE.MeshBasicMaterial({color:0x010203});
 
   const upper=new THREE.Group();upper.position.y=0.98;root.add(upper);
 
   // Dark long trench coat / cloak silhouette
-  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.24,.34,.72,12),coatM);
+  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.24,.35,.74,12),coatM);
   skirt.position.y=.62;root.add(skirt);
   const torso=new THREE.Mesh(new THREE.CylinderGeometry(.26,.22,.60,14),coatM);
   torso.scale.set(1.12,1,.70);torso.position.y=.40;upper.add(torso);
-  const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.28,14,10),coatM);
+  const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.285,14,10),coatM);
   shoulders.scale.set(1.25,.48,.70);shoulders.position.y=.68;upper.add(shoulders);
 
-  // Head + Full Hood + Angular Geometric Black Mask (zero skin/hair visible!)
+  // Head + Full Deep Hood + Angular Geometric Black Mask (zero skin/hair visible!)
   const headGrp=new THREE.Group();headGrp.position.set(0,.76,0);upper.add(headGrp);
 
-  // Inner black cowl/neck cover
-  const cowl=new THREE.Mesh(new THREE.CylinderGeometry(.095,.135,.22,12),hoodM);
+  const cowl=new THREE.Mesh(new THREE.CylinderGeometry(.095,.14,.22,12),hoodM);
   cowl.position.y=.08;headGrp.add(cowl);
 
   // Deep Hood enclosing back, top, and sides of head
-  const hoodBack=new THREE.Mesh(new THREE.SphereGeometry(.225,14,12,0,Math.PI*2,0,Math.PI*.78),hoodM);
-  hoodBack.scale.set(1.02,1.16,1.12);hoodBack.position.set(0,.22,-.035);headGrp.add(hoodBack);
-  // Forward hood cowl rim casting dramatic shadow around the mask
-  const hoodRim=new THREE.Mesh(new THREE.CylinderGeometry(.215,.225,.24,10,1,true,-Math.PI*.62,Math.PI*1.24),hoodM);
-  hoodRim.rotation.x=Math.PI/2;hoodRim.position.set(0,.23,.05);headGrp.add(hoodRim);
-  const hoodPeak=new THREE.Mesh(new THREE.ConeGeometry(.19,.18,5),hoodM);
-  hoodPeak.rotation.x=-Math.PI/2.2;hoodPeak.position.set(0,.39,.03);headGrp.add(hoodPeak);
+  const hoodBack=new THREE.Mesh(new THREE.SphereGeometry(.228,14,12,0,Math.PI*2,0,Math.PI*.76),hoodM);
+  hoodBack.scale.set(1.03,1.16,1.14);hoodBack.position.set(0,.22,-.045);hoodBack.rotation.x=-.16;headGrp.add(hoodBack);
+  // Top-arch hood cowl rim (theta centered at PI -> arches over TOP of head after rx=+PI/2!)
+  const hoodRim=new THREE.Mesh(new THREE.CylinderGeometry(.212,.228,.22,12,1,true,Math.PI*.34,Math.PI*1.32),hoodM);
+  hoodRim.rotation.x=Math.PI/2;hoodRim.position.set(0,.235,.045);headGrp.add(hoodRim);
+  const hoodPeak=new THREE.Mesh(new THREE.ConeGeometry(.185,.20,5),hoodM);
+  hoodPeak.rotation.x=-Math.PI/2.25;hoodPeak.position.set(0,.39,.01);headGrp.add(hoodPeak);
 
-  // Front-Man style faceted geometric black mask (built from sharp low-poly planes)
-  const maskGrp=new THREE.Group();maskGrp.position.set(0,.21,.10);headGrp.add(maskGrp);
+  // Faceted geometric black mask
+  const maskGrp=new THREE.Group();maskGrp.position.set(0,.21,.102);headGrp.add(maskGrp);
 
-  // Base faceted mask shell (low-segment dodeca/octahedral feel)
-  const faceGeo=new THREE.SphereGeometry(.148,6,5);
+  const faceGeo=new THREE.SphereGeometry(.146,6,5);
   const pa=faceGeo.attributes.position;
   for(let i=0;i<pa.count;i++){
     let vx=pa.getX(i),vy=pa.getY(i),vz=pa.getZ(i);
-    vx*=0.86; vy*=1.16; vz*=0.62;
-    if(vy<0){const k=Math.min(1,-vy/.16); vx*=1-k*.32;}
-    if(vz>0){vz+=0.03*(1-Math.abs(vx)/.14);} // sharp central vertical ridge
+    vx*=0.87; vy*=1.16; vz*=0.62;
+    if(vy<0){const k=Math.min(1,-vy/.16); vx*=1-k*.33;}
+    if(vz>0){vz+=0.032*(1-Math.abs(vx)/.14);}
     pa.setXYZ(i,vx,vy,vz);
   }
   faceGeo.computeVertexNormals();
-  const maskBase=new THREE.Mesh(faceGeo,maskM);
-  maskGrp.add(maskBase);
+  maskGrp.add(new THREE.Mesh(faceGeo,maskM));
 
-  // Angular geometric brow & cheekbone plates (catches cold green light like Front Man!)
+  // Center geometric forehead ridge diamond
+  const fhRidge=new THREE.Mesh(new THREE.OctahedronGeometry(.045,0),maskEdgeM);
+  fhRidge.scale.set(.68,1.35,.35);fhRidge.position.set(0,.095,.075);maskGrp.add(fhRidge);
+
+  // Angular brow & cheekbone armor facets
   const browL=new THREE.Mesh(new THREE.BoxGeometry(.095,.036,.032),maskEdgeM);
   browL.position.set(-.048,.058,.082);browL.rotation.set(.18,.26,-.22);maskGrp.add(browL);
   const browR=new THREE.Mesh(new THREE.BoxGeometry(.095,.036,.032),maskEdgeM);
   browR.position.set(.048,.058,.082);browR.rotation.set(.18,-.26,.22);maskGrp.add(browR);
 
   const cheekL=new THREE.Mesh(new THREE.BoxGeometry(.082,.075,.028),maskEdgeM);
-  cheekL.position.set(-.064,-.025,.068);cheekL.rotation.set(-.12,.45,.18);maskGrp.add(cheekL);
+  cheekL.position.set(-.064,-.026,.068);cheekL.rotation.set(-.12,.45,.18);maskGrp.add(cheekL);
   const cheekR=new THREE.Mesh(new THREE.BoxGeometry(.082,.075,.028),maskEdgeM);
-  cheekR.position.set(.064,-.025,.068);cheekR.rotation.set(-.12,-.45,-.18);maskGrp.add(cheekR);
+  cheekR.position.set(.064,-.026,.068);cheekR.rotation.set(-.12,-.45,-.18);maskGrp.add(cheekR);
+
+  // Sharp faceted temple & jaw side plates
+  const jawL=new THREE.Mesh(new THREE.BoxGeometry(.058,.085,.022),maskM);
+  jawL.position.set(-.052,-.095,.052);jawL.rotation.set(.15,.55,.28);maskGrp.add(jawL);
+  const jawR=new THREE.Mesh(new THREE.BoxGeometry(.058,.085,.022),maskM);
+  jawR.position.set(.052,-.095,.052);jawR.rotation.set(.15,-.55,-.28);maskGrp.add(jawR);
 
   // Sharp vertical nose bridge & faceted chin wedge
-  const noseRidge=new THREE.Mesh(new THREE.ConeGeometry(.026,.11,4),maskEdgeM);
-  noseRidge.position.set(0,.01,.095);noseRidge.rotation.y=Math.PI/4;maskGrp.add(noseRidge);
+  const noseRidge=new THREE.Mesh(new THREE.ConeGeometry(.026,.115,4),maskEdgeM);
+  noseRidge.position.set(0,.008,.098);noseRidge.rotation.y=Math.PI/4;maskGrp.add(noseRidge);
   const chinPlate=new THREE.Mesh(new THREE.ConeGeometry(.058,.09,4),maskM);
-  chinPlate.rotation.set(Math.PI,Math.PI/4,0);chinPlate.position.set(0,-.115,.068);maskGrp.add(chinPlate);
+  chinPlate.rotation.set(Math.PI,Math.PI/4,0);chinPlate.position.set(0,-.116,.070);maskGrp.add(chinPlate);
 
-  // Dark narrow geometric eye slits (cold & expressionless)
-  const eyeL=new THREE.Mesh(new THREE.BoxGeometry(.052,.015,.02),slitM);
+  // Narrow dark geometric eye slits
+  const eyeL=new THREE.Mesh(new THREE.BoxGeometry(.054,.014,.022),slitM);
   eyeL.position.set(-.048,.028,.092);eyeL.rotation.z=-.14;maskGrp.add(eyeL);
-  const eyeR=new THREE.Mesh(new THREE.BoxGeometry(.052,.015,.02),slitM);
+  const eyeR=new THREE.Mesh(new THREE.BoxGeometry(.054,.014,.022),slitM);
   eyeR.position.set(.048,.028,.092);eyeR.rotation.z=.14;maskGrp.add(eyeR);
 
-  // Jointed Legs
+  // Subtle metallic mouth vent line
+  const mouthLine=new THREE.Mesh(new THREE.BoxGeometry(.048,.006,.016),slitM);
+  mouthLine.position.set(0,-.075,.088);maskGrp.add(mouthLine);
+
   function vLeg(sx){
     const lg=new THREE.Group();lg.position.set(sx,.96,0);root.add(lg);
     const l1=new THREE.Mesh(new THREE.CylinderGeometry(.085,.068,.88,10),gloveM);l1.position.y=-.44;lg.add(l1);
     const bt=new THREE.Mesh(new THREE.BoxGeometry(.13,.11,.26),gloveM);bt.position.set(0,-.90,.04);lg.add(bt);
     return lg;
   }
-  // Jointed Arms (right hand holds the swiped access card)
   function vArm(sx,isRight){
     const ag=new THREE.Group();ag.position.set(sx,.62,0);upper.add(ag);
     const ua=new THREE.Mesh(new THREE.CylinderGeometry(.07,.058,.32,10),coatM);ua.position.y=-.16;ag.add(ua);
@@ -2404,28 +2457,26 @@ function initCCTVSystem(){
   cctvRT=new THREE.WebGLRenderTarget(640,360);
   cctvScene=new THREE.Scene();
   cctvScene.background=new THREE.Color(0x030c08);
-  cctvScene.fog=new THREE.FogExp2(0x04120b,.075);
+  cctvScene.fog=new THREE.FogExp2(0x04120b,.068);
 
-  // High security-camera angle looking down at the WARDEN Core Console
-  cctvCam=new THREE.PerspectiveCamera(46,640/360,.1,40);
+  cctvCam=new THREE.PerspectiveCamera(45,16/9,.1,40);
   cctvCam.position.set(2.45,2.55,3.35);
   cctvCam.lookAt(0,1.25,-.2);
 
-  // Cold night-vision + console lighting
-  cctvScene.add(new THREE.HemisphereLight(0x88e8b0,0x0c1f16,.75));
-  const rim=new THREE.DirectionalLight(0xc8ffe0,1.25);rim.position.set(2.2,3.6,3.2);cctvScene.add(rim);
-  const backRim=new THREE.PointLight(0x33cc88,1.5,10);backRim.position.set(-1.5,2.4,-2.2);cctvScene.add(backRim);
+  // Night-vision lighting sculpted to highlight the black geometric mask facets!
+  cctvScene.add(new THREE.HemisphereLight(0x98f2c2,0x0b1f15,.85));
+  const keyRim=new THREE.DirectionalLight(0xdcffeb,1.55);keyRim.position.set(2.4,3.4,3.5);cctvScene.add(keyRim);
+  const topSpec=new THREE.PointLight(0x88ffcf,1.8,8);topSpec.position.set(1.5,2.5,2.1);cctvScene.add(topSpec);
+  const backRim=new THREE.PointLight(0x33cc88,1.6,10);backRim.position.set(-1.5,2.4,-2.2);cctvScene.add(backRim);
   cctvRedLight=new THREE.PointLight(0xff2e44,0.3,9);cctvRedLight.position.set(0,2.3,-.9);cctvScene.add(cctvRedLight);
 
-  // Core room walls & floor
-  const cWall=new THREE.MeshStandardMaterial({color:0x22302a,roughness:.72,metalness:.45});
+  const cWall=new THREE.MeshStandardMaterial({color:0x22322b,roughness:.72,metalness:.45});
   const cFloor=new THREE.MeshStandardMaterial({color:0x17211d,roughness:.65,metalness:.5});
   const fl=new THREE.Mesh(new THREE.BoxGeometry(10,.2,10),cFloor);fl.position.y=-.1;cctvScene.add(fl);
   const bw=new THREE.Mesh(new THREE.BoxGeometry(10,4.5,.25),cWall);bw.position.set(0,2.2,-2.2);cctvScene.add(bw);
   const lw=new THREE.Mesh(new THREE.BoxGeometry(.25,4.5,10),cWall);lw.position.set(-3.4,2.2,0);cctvScene.add(lw);
   const rw=new THREE.Mesh(new THREE.BoxGeometry(.25,4.5,10),cWall);rw.position.set(3.4,2.2,0);cctvScene.add(rw);
 
-  // Server racks in background of CCTV room
   for(const sx of [-2.4,2.2]){
     const rk=new THREE.Mesh(new THREE.BoxGeometry(1.1,3.2,.8),new THREE.MeshStandardMaterial({color:0x121a17,roughness:.6,metalness:.6}));
     rk.position.set(sx,1.6,-1.65);cctvScene.add(rk);
@@ -2435,13 +2486,11 @@ function initCCTVSystem(){
     }
   }
 
-  // WARDEN Core Console in center-back
   const desk=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.15,.9),new THREE.MeshStandardMaterial({color:0x18221e,roughness:.6,metalness:.55}));
   desk.position.set(0,.575,-1.15);cctvScene.add(desk);
   cctvConsoleMat=new THREE.MeshBasicMaterial({color:0x3ee089});
   const scr=new THREE.Mesh(new THREE.BoxGeometry(1.55,.68,.06),cctvConsoleMat);
   scr.position.set(0,1.52,-1.35);scr.rotation.x=-.12;cctvScene.add(scr);
-  // Card reader pad on console
   const reader=new THREE.Mesh(new THREE.BoxGeometry(.28,.08,.24),new THREE.MeshStandardMaterial({color:0x2b3b34,roughness:.4,metalness:.7}));
   reader.position.set(.52,1.18,-.82);cctvScene.add(reader);
 
@@ -2449,122 +2498,146 @@ function initCCTVSystem(){
   cctvVillain.position.set(-2.9,0,-.1);
   cctvScene.add(cctvVillain);
 
-  // Transparent HUD / Static Overlay Canvas for the 3D TV screen
   cctvOverlayCanvas=document.createElement("canvas");
   cctvOverlayCanvas.width=640;cctvOverlayCanvas.height=360;
   cctvOverlayCtx=cctvOverlayCanvas.getContext("2d");
   cctvOverlayTex=new THREE.CanvasTexture(cctvOverlayCanvas);
   cctvOverlayTex.encoding=THREE.sRGBEncoding;
+
+  cctvBigCanvas=$("cctvHudCanvas");
+  cctvBigCtx=cctvBigCanvas?cctvBigCanvas.getContext("2d"):null;
 }
 
-function drawCCTVOverlay(mode,t,sec,caption){
-  const g=cctvOverlayCtx,w=640,h=360;
+function drawCCTVFrameOverlay(g,w,h,mode,t,sec,caption){
+  if(!g)return;
   g.clearRect(0,0,w,h);
+  const scK=w/640;
 
   if(mode==="off"){
     g.fillStyle="#040c12";g.fillRect(0,0,w,h);
-    g.strokeStyle="rgba(67,227,255,.35)";g.lineWidth=2;g.strokeRect(18,18,w-36,h-36);
-    g.fillStyle="#5ca4b8";g.font="bold 22px Consolas,monospace";g.textAlign="center";
-    g.fillText("M/S KESTREL-9 // GÜVENLİK MONİTÖRÜ",w/2,h/2-18);
-    g.fillStyle="#ffb347";g.font="16px Consolas,monospace";
-    g.fillText("ANA DİSK BOŞ — YEDEK KAYIT MODÜLÜ (B-02) BEKLENİYOR",w/2,h/2+18);
-    cctvOverlayTex.needsUpdate=true;
+    g.strokeStyle="rgba(67,227,255,.35)";g.lineWidth=2*scK;g.strokeRect(18*scK,18*scK,w-36*scK,h-36*scK);
+    g.fillStyle="#5ca4b8";g.font=`bold ${Math.round(22*scK)}px Consolas,monospace`;g.textAlign="center";
+    g.fillText("M/S KESTREL-9 // GÜVENLİK MONİTÖRÜ",w/2,h/2-18*scK);
+    g.fillStyle="#ffb347";g.font=`${Math.round(15*scK)}px Consolas,monospace`;
+    g.fillText("ANA DİSK BOŞ — MARA YEDEK MODÜL (B-02) ARIYOR",w/2,h/2+18*scK);
     return;
   }
 
-  if(mode==="static"||mode==="recover"||mode==="lost"){
-    g.fillStyle=mode==="recover"?"rgba(3,16,12,.86)":"rgba(5,12,10,.92)";
+  if(mode==="static"||mode==="recover"||mode==="ready"||mode==="lost"){
+    g.fillStyle=mode==="recover"?"rgba(3,16,12,.88)":(mode==="lost"?"rgba(5,12,10,.96)":"rgba(5,12,10,.92)");
     g.fillRect(0,0,w,h);
-    // Animated static snow bars
-    for(let i=0;i<260;i++){
-      const v=60+Math.floor(Math.random()*160);
-      g.fillStyle=`rgba(${v},${Math.min(255,v+40)},${v},${mode==="recover"?.32:.52})`;
-      g.fillRect(Math.random()*w,Math.random()*h,8+Math.random()*75,2+Math.random()*3);
+    const bars=mode==="lost"?340:240;
+    for(let i=0;i<bars;i++){
+      const v=60+Math.floor(Math.random()*165);
+      g.fillStyle=`rgba(${v},${Math.min(255,v+40)},${v},${mode==="recover"?.28:.48})`;
+      g.fillRect(Math.random()*w,Math.random()*h,(8+Math.random()*75)*scK,(2+Math.random()*3)*scK);
     }
-    // Horizontal rolling glitch band
-    const gy=(t*170)%h;
-    g.fillStyle="rgba(120,255,190,.16)";g.fillRect(0,gy,w,26);
+    const gy=(t*170*scK)%h;
+    g.fillStyle="rgba(120,255,190,.16)";g.fillRect(0,gy,w,26*scK);
 
     g.textAlign="center";
     if(mode==="static"){
-      g.fillStyle="#ffb347";g.font="bold 22px Consolas,monospace";
-      g.fillText("PARAZİT // B-02 KARTUŞU OKUNUYOR...",w/2,h/2-6);
-      g.fillStyle="#89aebc";g.font="14px Consolas,monospace";
-      g.fillText("KAYIT ŞİFRELİ — SİNYAL ARANIYOR",w/2,h/2+22);
+      g.fillStyle="#ffb347";g.font=`bold ${Math.round(22*scK)}px Consolas,monospace`;
+      g.fillText("PARAZİT // B-02 KARTUŞU TAKILDI",w/2,h/2-6*scK);
+      g.fillStyle="#9ac1cf";g.font=`${Math.round(14*scK)}px Consolas,monospace`;
+      g.fillText("SİNYAL KİLİTLİ — TV BAŞINDA AÇILMAYI BEKLİYOR",w/2,h/2+24*scK);
     }else if(mode==="recover"){
       const pct=Math.min(99,Math.floor((cctvTime/2.5)*100));
-      g.fillStyle="#43e3ff";g.font="bold 22px Consolas,monospace";
-      g.fillText("YEDEK BELLEK KURTARILIYOR... "+pct+"%",w/2,h/2-22);
-      g.strokeStyle="#43e3ff";g.lineWidth=2;g.strokeRect(w/2-150,h/2-4,300,18);
-      g.fillStyle="#3ee089";g.fillRect(w/2-146,h/2,Math.max(8,2.92*pct),10);
-      g.fillStyle="#a8f0c8";g.font="14px Consolas,monospace";
-      g.fillText("CAM-04 // 02:14:04 VERİ BLOĞU YAKALANDI",w/2,h/2+42);
+      g.fillStyle="#43e3ff";g.font=`bold ${Math.round(22*scK)}px Consolas,monospace`;
+      g.fillText("YEDEK BELLEK KURTARILIYOR... "+pct+"%",w/2,h/2-22*scK);
+      g.strokeStyle="#43e3ff";g.lineWidth=2*scK;g.strokeRect(w/2-150*scK,h/2-4*scK,300*scK,18*scK);
+      g.fillStyle="#3ee089";g.fillRect(w/2-146*scK,h/2,Math.max(8*scK,2.92*pct*scK),10*scK);
+      g.fillStyle="#a8f0c8";g.font=`${Math.round(14*scK)}px Consolas,monospace`;
+      g.fillText("CAM-04 // 02:14:04 VERİ BLOĞU ÇÖZÜLÜYOR",w/2,h/2+42*scK);
+    }else if(mode==="ready"){
+      g.fillStyle="#3ee089";g.font=`bold ${Math.round(24*scK)}px Consolas,monospace`;
+      g.fillText("▶ KAYIT HAZIR // CAM-04 (02:14)",w/2,h/2-8*scK);
+      g.fillStyle="#dceff5";g.font=`${Math.round(15*scK)}px Consolas,monospace`;
+      g.fillText("BÜYÜK EKRANDA OYNATMAK İÇİN TV'YE YAKLAŞ [E]",w/2,h/2+24*scK);
     }else{
-      g.fillStyle="#ff4757";g.font="bold 26px Consolas,monospace";
-      g.fillText("SİNYAL KESİLDİ // CAM-04",w/2,h/2-8);
-      g.fillStyle="#dceff5";g.font="15px Consolas,monospace";
-      g.fillText("2049-11-14 · 02:14:22 — MANUEL MÜDAHALE",w/2,h/2+24);
+      g.fillStyle="#ff4757";g.font=`bold ${Math.round(26*scK)}px Consolas,monospace`;
+      g.fillText("SİNYAL KESİLDİ // CAM-04",w/2,h/2-8*scK);
+      g.fillStyle="#dceff5";g.font=`${Math.round(15*scK)}px Consolas,monospace`;
+      g.fillText("2049-11-14 · 02:14:22 — MANUEL MÜDAHALE",w/2,h/2+24*scK);
     }
-    cctvOverlayTex.needsUpdate=true;
     return;
   }
 
-  // LIVE PLAYBACK OVERLAY (transparent over live 3D render target!)
-  // Subtle green CCTV vignette & scanlines
-  g.fillStyle="rgba(0,18,10,.14)";
-  for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1.5);
-  // Subtle grain noise
-  for(let i=0;i<60;i++){
-    g.fillStyle="rgba(180,255,210,.12)";
-    g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*14,1.5);
+  // LIVE PLAYBACK OVERLAY (transparent over live 3D render!)
+  g.fillStyle="rgba(8,36,22,.16)";g.fillRect(0,0,w,h);
+  const vg=g.createRadialGradient(w/2,h/2,w*.22,w/2,h/2,w*.62);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,10,6,.62)");
+  g.fillStyle=vg;g.fillRect(0,0,w,h);
+
+  g.fillStyle="rgba(0,18,10,.15)";
+  const step=Math.max(3,Math.round(4*scK));
+  for(let y=0;y<h;y+=step)g.fillRect(0,y,w,Math.max(1,1.2*scK));
+  for(let i=0;i<75;i++){
+    g.fillStyle="rgba(185,255,215,.11)";
+    g.fillRect(Math.random()*w,Math.random()*h,(2+Math.random()*14)*scK,1.5*scK);
   }
-  // Corner framing brackets
-  g.strokeStyle="rgba(130,255,180,.75)";g.lineWidth=2.5;
-  const br=[[20,20,1,1],[w-20,20,-1,1],[20,h-20,1,-1],[w-20,h-20,-1,-1]];
+  g.strokeStyle="rgba(130,255,180,.78)";g.lineWidth=2.5*scK;
+  const br=[[20*scK,20*scK,1,1],[w-20*scK,20*scK,-1,1],[20*scK,h-20*scK,1,-1],[w-20*scK,h-20*scK,-1,-1]];
   br.forEach(([x,y,dx,dy])=>{
-    g.beginPath();g.moveTo(x,y+dy*24);g.lineTo(x,y);g.lineTo(x+dx*24,y);g.stroke();
+    g.beginPath();g.moveTo(x,y+dy*24*scK);g.lineTo(x,y);g.lineTo(x+dx*24*scK,y);g.stroke();
   });
 
-  // Blinking REC dot & camera label
   if(Math.floor(t*2.4)%2===0){
-    g.fillStyle="#ff3b4a";g.beginPath();g.arc(42,40,6,0,7);g.fill();
+    g.fillStyle="#ff3b4a";g.beginPath();g.arc(42*scK,40*scK,6*scK,0,7);g.fill();
   }
-  g.fillStyle="#d8ffe6";g.font="bold 16px Consolas,monospace";g.textAlign="left";
-  g.fillText("REC  CAM-04 // WARDEN ÇEKİRDEK KONSOL",56,46);
+  g.fillStyle="#d8ffe6";g.font=`bold ${Math.round(15*scK)}px Consolas,monospace`;g.textAlign="left";
+  g.fillText("REC  CAM-04 // WARDEN ÇEKİRDEK KONSOL",56*scK,45*scK);
 
-  // Live ticking timestamp starting at 02:14:04
   const ss=String(4+Math.min(18,Math.floor(sec))).padStart(2,"0");
   g.textAlign="right";
-  g.fillText("2049-11-14  02:14:"+ss,w-32,46);
+  g.fillText("2049-11-14  02:14:"+ss,w-32*scK,45*scK);
 
-  // Bottom event caption bar inside CCTV feed
   if(caption){
-    g.fillStyle="rgba(4,16,12,.82)";g.fillRect(36,h-58,w-72,32);
-    g.strokeStyle="rgba(255,179,71,.7)";g.lineWidth=1.5;g.strokeRect(36,h-58,w-72,32);
-    g.fillStyle="#ffcf75";g.font="bold 15px Consolas,monospace";g.textAlign="center";
-    g.fillText(caption,w/2,h-37);
+    g.fillStyle="rgba(4,16,12,.84)";g.fillRect(36*scK,h-58*scK,w-72*scK,34*scK);
+    g.strokeStyle="rgba(255,179,71,.75)";g.lineWidth=1.5*scK;g.strokeRect(36*scK,h-58*scK,w-72*scK,34*scK);
+    g.fillStyle="#ffcf75";g.font=`bold ${Math.round(14.5*scK)}px Consolas,monospace`;g.textAlign="center";
+    g.fillText(caption,w/2,h-36*scK);
   }
+}
+
+function finishCCTVPlayback(){
+  if(!cctvModalOpen)return;
+  cctvModalOpen=false;
+  $("cctvModal").classList.remove("on");
+  $("cctvModal").setAttribute("aria-hidden","true");
+  cctvMode="lost";
+  drawCCTVFrameOverlay(cctvOverlayCtx,640,360,"lost",clock.elapsedTime,18,"");
   cctvOverlayTex.needsUpdate=true;
+  musicTension=0.25;
+  if(cctvPlayResolve){
+    const r=cctvPlayResolve;cctvPlayResolve=null;r();
+  }
 }
 
 function updateCCTV(dt,t){
   if(!cctvActive)return;
-  if(cctvMode==="off"||cctvMode==="static"||cctvMode==="lost"){
-    drawCCTVOverlay(cctvMode,t,0,"");
+  if(cctvMode==="off"||cctvMode==="static"||cctvMode==="ready"||cctvMode==="lost"){
+    drawCCTVFrameOverlay(cctvOverlayCtx,640,360,cctvMode,t,0,"");
+    cctvOverlayTex.needsUpdate=true;
+    if(cctvModalOpen){
+      drawCCTVFrameOverlay(cctvBigCtx,960,540,cctvMode,t,18,"");
+    }
     return;
   }
   if(cctvMode==="recover"){
     cctvTime+=dt;
-    drawCCTVOverlay("recover",t,cctvTime,"");
+    drawCCTVFrameOverlay(cctvOverlayCtx,640,360,"recover",t,cctvTime,"");
+    cctvOverlayTex.needsUpdate=true;
     return;
   }
-  // cctvMode === "play" (18.5s choreographed 3D masked villain sequence!)
+
+  // cctvMode === "play" (19s choreographed 3D Front-Man masked villain sequence!)
   cctvTime+=dt;
   const s=cctvTime;
   const v=cctvVillain,u=v.userData;
   let caption="";
+  let statusTxt="YEDEK KAYIT OYNATILIYOR";
 
-  // Reset pose defaults
   u.ll.rotation.x=0;u.lr.rotation.x=0;
   u.al.rotation.x=0;u.ar.rotation.x=0;
   u.al.userData.elbow.rotation.x=-.15;u.ar.userData.elbow.rotation.x=-.15;
@@ -2572,7 +2645,6 @@ function updateCCTV(dt,t){
   cctvCardMesh.visible=false;
 
   if(s<3.6){
-    // Phase 1: Walks calmly from shadows to the WARDEN console
     const k=cl(s/3.6,0,1),e=ease(k);
     v.position.set(-2.7+e*2.7,0,-.15-e*.18);
     v.rotation.y=Math.PI/2+e*(Math.PI/2);
@@ -2584,7 +2656,6 @@ function updateCCTV(dt,t){
     cctvConsoleMat.color.setHex(0x3ee089);
     cctvRedLight.intensity=0.25;
   }else if(s<7.6){
-    // Phase 2: Swipes Mara's cloned amber card on the console
     v.position.set(0,0,-.33);v.rotation.y=Math.PI;
     const local=s-3.6;
     const reach=Math.sin(cl(local/2.6,0,1)*Math.PI);
@@ -2603,7 +2674,6 @@ function updateCCTV(dt,t){
     cctvCam.position.set(2.05,2.30,2.75);
     cctvCam.lookAt(0,1.40,-.55);
   }else if(s<11.6){
-    // Phase 3: Swipes Executive Card #7714 to silence evacuation siren
     v.position.set(0,0,-.33);v.rotation.y=Math.PI;
     const local=s-7.6;
     const reach=Math.sin(cl(local/2.6,0,1)*Math.PI);
@@ -2622,13 +2692,11 @@ function updateCCTV(dt,t){
     cctvCam.position.set(1.95,2.25,2.65);
     cctvCam.lookAt(0,1.42,-.55);
   }else if(s<14.2){
-    // Phase 4: Turns to leave, then spots the blinking CCTV camera and slowly locks eyes onto lens!
     const local=s-11.6,k=cl(local/2.6,0,1);
     v.position.set(0,0,-.33);
-    // Rotate smoothly toward camera (which is at +x, +z)
     const camYaw=Math.atan2(cctvCam.position.x-v.position.x,cctvCam.position.z-v.position.z);
     v.rotation.y=Math.PI+(camYaw-Math.PI)*ease(k);
-    u.headGrp.rotation.x=-.22*ease(k); // Tilts hooded black mask up toward the camera
+    u.headGrp.rotation.x=-.22*ease(k);
     if(local>.8&&!cctvStepFlags.spot){
       cctvStepFlags.spot=1;
       tone(68,2.2,"sawtooth",.16);
@@ -2637,46 +2705,112 @@ function updateCCTV(dt,t){
     cctvCam.position.set(1.95,2.20,2.55);
     cctvCam.lookAt(0,1.62,-.25);
   }else if(s<17.7){
-    // Phase 5: Walks straight up to the CCTV camera — black geometric mask fills frame, hand reaches for lens!
     const local=s-14.2,k=cl(local/3.5,0,1),e=ease(k);
     const sx=0,sz=-.33,tx=1.22,tz=1.62;
     v.position.set(sx+(tx-sx)*e,0,sz+(tz-sz)*e);
     v.rotation.y=Math.atan2(cctvCam.position.x-v.position.x,cctvCam.position.z-v.position.z);
     const wA=Math.sin(local*5.4)*.45*(1-k*.55);
     u.ll.rotation.x=wA;u.lr.rotation.x=-wA;
-    // Raise gloved hand straight toward camera lens at the end
     const reachK=cl((local-1.9)/1.4,0,1);
-    u.ar.rotation.x=-1.45*ease(reachK);
+    u.ar.rotation.x=-1.48*ease(reachK);
     u.ar.userData.elbow.rotation.x=-.12;
-    u.headGrp.rotation.x=-.26;
-    // Camera zooms tighter onto the sharp faceted black mask!
-    cctvCam.position.set(1.85-e*.18,2.08-e*.14,2.45-e*.22);
+    u.headGrp.rotation.x=-.24;
+    cctvCam.position.set(1.74-e*.10,2.04-e*.08,2.42-e*.12);
     cctvCam.lookAt(v.position.x,1.72,v.position.z+.12);
-    if(reachK>.4)caption="[UYARI: KAMERA LENSİ ENGELLENİYOR]";
-  }else{
-    // Signal cut!
+    if(reachK>.38){caption="[UYARI: KAMERA LENSİ ENGELLENİYOR]";statusTxt="SİNYAL BOZULUYOR"}
+  }else if(s<19.2){
     if(!cctvStepFlags.cut){
       cctvStepFlags.cut=1;
-      radioStatic(.85,.24);tone(52,.45,"sawtooth",.18);
+      radioStatic(.95,.25);tone(52,.5,"sawtooth",.18);
     }
-    cctvMode="lost";
-    drawCCTVOverlay("lost",t,18,"");
+    drawCCTVFrameOverlay(cctvOverlayCtx,640,360,"lost",t,18,"");
+    cctvOverlayTex.needsUpdate=true;
+    if(cctvModalOpen){
+      drawCCTVFrameOverlay(cctvBigCtx,960,540,"lost",t,18,"");
+      $("cctvTimeTxt").textContent="02:14:22 / 02:14:22";
+      $("cctvProgFill").style.width="100%";
+      $("cctvStatusTxt").textContent="BAĞLANTI KOPTU";
+    }
+    return;
+  }else{
+    finishCCTVPlayback();
     return;
   }
 
-  drawCCTVOverlay("play",t,s,caption);
+  if(cctvModalOpen){
+    drawCCTVFrameOverlay(cctvBigCtx,960,540,"play",t,s,caption);
+    const ss=String(4+Math.min(18,Math.floor(s))).padStart(2,"0");
+    $("cctvTimeTxt").textContent=`02:14:${ss} / 02:14:22`;
+    $("cctvProgFill").style.width=Math.min(100,(s/17.7)*100).toFixed(1)+"%";
+    $("cctvStatusTxt").textContent=statusTxt;
+  }else{
+    drawCCTVFrameOverlay(cctvOverlayCtx,640,360,"play",t,s,caption);
+    cctvOverlayTex.needsUpdate=true;
+  }
 }
 
+$("cctvCloseBtn").onclick=()=>finishCCTVPlayback();
+
 /* ==================== CHAPTER 2B: ALT GÜVERTE — ELEKTRONİK SİSTEMLER & KAYIT ODASI ==================== */
-let tvScreenMesh=null,tvOverlayMesh=null;
+let tvScreenMesh=null,tvOverlayMesh=null,archBox2B=null;
+let maraTask=null,maraTaskTimer=0;
+
+function updateMara2B(dt){
+  if(!F.elecRoom||!MA.visible||!maraTask)return;
+
+  if(maraTask==="waitStart"){
+    maraTaskTimer+=dt;
+    if(maraTaskTimer>0.3){
+      maraTask="toArchive";
+      MS.mode="path";
+      MS.queue=[{x:16.8,z:0.2},{x:16.8,z:4.95}];
+    }
+  }else if(maraTask==="toArchive"){
+    if(MS.mode==="idle"){
+      maraTask="searchingArchive";
+      maraTaskTimer=0;
+      if(archBox2B&&!archBox2B.opened){archBox2B.opened=true;clank()}
+    }
+  }else if(maraTask==="searchingArchive"){
+    maraTaskTimer+=dt;
+    // Face +Z toward REC-B02 locker
+    let da=0-mf;da=Math.atan2(Math.sin(da),Math.cos(da));mf+=da*Math.min(1,dt*8);MA.rotation.y=mf;
+    if(maraTaskTimer>2.4){
+      F.maraGotDrive=1;
+      if(archBox2B)archBox2B.ledMat.color.setHex(0x2a6648);
+      bark("MARA","B-02 yedek kartuşu hâlâ burada! Alıp büyük ekrana götürüyorum.");
+      maraTask="toConsole";
+      MS.mode="path";
+      MS.queue=[{x:16.8,z:-1.9},{x:18.1,z:-1.9}];
+    }
+  }else if(maraTask==="toConsole"){
+    if(MS.mode==="idle"){
+      maraTask="plugging";
+      maraTaskTimer=0;
+    }
+  }else if(maraTask==="plugging"){
+    maraTaskTimer+=dt;
+    // Face +X toward the TV desk/screen
+    let da=Math.PI/2-mf;da=Math.atan2(Math.sin(da),Math.cos(da));mf+=da*Math.min(1,dt*8);MA.rotation.y=mf;
+    if(maraTaskTimer>1.1){
+      clank();radioStatic(.38,.12);
+      cctvMode="static";
+      F.maraReady=1;
+      maraTask="ready";
+      bark("MARA","Kartuşu taktım ama ekranda sadece parazit var… Yanıma gelin, açmaya çalışayım!");
+      toast("Mara B-02 kartuşunu TV'ye taktı — yanına git [E]",4200);
+      check2BGoal();
+    }
+  }
+}
 
 function build2B(){
   resetWorld();
   initCCTVSystem();
   cctvActive=true;cctvMode="off";cctvTime=0;cctvStepFlags={};
+  maraTask=null;maraTaskTimer=0;
   musicTension=0.25;ceil=4.8;sc.fog.density=.028;
 
-  // Room shell: x: 0..22, z: -7..7, y: 0..4.8
   B(0,22,-.5,0,-7,7,"floor",false);
   B(0,22,4.8,5.3,-7.4,7.4,"dark",false);
   B(0,22,0,4.8,-7.4,-7,"wall");
@@ -2684,11 +2818,9 @@ function build2B(){
   B(-.5,0,0,4.8,-7.4,7.4,"wall");
   B(22,22.5,0,4.8,-7.4,7.4,"wall");
 
-  // West entry hatch behind player
-  const hatch=B(0,.28,0,3.2,-1.6,1.6,"steel",false);
+  B(0,.28,0,3.2,-1.6,1.6,"steel",false);
   addHazardStripe(1.1,-1.8,3.6,"z");
 
-  // Illuminated floor cable ducts leading to the big TV wall
   for(const dz of [-2.4,2.4]){
     const duct=new THREE.Mesh(new THREE.BoxGeometry(17,.025,.28),new THREE.MeshBasicMaterial({color:0x1b5c72}));
     duct.position.set(10.5,.015,dz);W.add(duct);
@@ -2697,7 +2829,6 @@ function build2B(){
     addPipe(V(x,4.45,-6.8),V(x,4.45,6.8),.08);
   }
 
-  // Tall Blinking Server Racks (North & South rows — solid!)
   const rackPositions=[
     [5.2,-5.8],[8.0,-5.8],[12.8,-5.8],
     [5.2,5.8],[8.0,5.8],[14.2,5.8]
@@ -2712,14 +2843,12 @@ function build2B(){
     }
   });
 
-  // North & South Research Consoles (where Selin & Kerem work!)
   B(9.6,11.6,0,1.1,-6.7,-5.5,"dark",true);
   const sScr=new THREE.Mesh(new THREE.BoxGeometry(1.4,.65,.06),MAT.cyan);sScr.position.set(10.6,1.52,-6.1);W.add(sScr);
 
   B(10.2,12.2,0,1.1,5.5,6.7,"dark",true);
   const kScr=new THREE.Mesh(new THREE.BoxGeometry(1.4,.65,.06),MAT.amber);kScr.position.set(11.2,1.52,6.1);W.add(kScr);
 
-  // Room header sign
   const signC=makeTex(512,96,(g,w,h)=>{
     g.fillStyle="#061420";g.fillRect(0,0,w,h);g.strokeStyle="#43e3ff";g.lineWidth=6;g.strokeRect(5,5,w-10,h-10);
     g.fillStyle="#eef9fc";g.font="bold 30px Bahnschrift,Arial";g.textAlign="center";g.fillText("ELEKTRONİK SİSTEMLER & KAYIT ODASI",w/2,44);
@@ -2728,10 +2857,8 @@ function build2B(){
   const signM=new THREE.Mesh(new THREE.PlaneGeometry(5.6,1.05),new THREE.MeshBasicMaterial({map:signC}));
   signM.position.set(21.45,4.18,0);signM.rotation.y=-Math.PI/2;W.add(signM);
 
-  // CENTERPIECE: LARGE 16:9 SECURITY TV WALL + CONTROL DESK (East wall!)
-  // Heavy TV frame housing
+  // Wall TV Monitor (shows standby / recovery / lost screen inside the 3D room!)
   B(21.1,21.85,.95,3.85,-2.65,2.65,"dark",true);
-  // Live 3D RenderTarget TV screen surface (faces -X into the room)
   tvScreenMesh=new THREE.Mesh(
     new THREE.PlaneGeometry(4.8,2.7),
     new THREE.MeshBasicMaterial({map:cctvRT.texture,color:0x9affbe})
@@ -2740,7 +2867,6 @@ function build2B(){
   tvScreenMesh.rotation.y=-Math.PI/2;
   W.add(tvScreenMesh);
 
-  // Transparent animated scanline/HUD/static overlay plane right in front of TV
   tvOverlayMesh=new THREE.Mesh(
     new THREE.PlaneGeometry(4.8,2.7),
     new THREE.MeshBasicMaterial({map:cctvOverlayTex,transparent:true})
@@ -2756,24 +2882,22 @@ function build2B(){
   const ledStrip=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,3.8),MAT.cyan);
   ledStrip.position.set(19.0,1.01,0);W.add(ledStrip);
 
-  // Lighting
   L(0x43e3ff,1.3,5,4.1,0,15,0);
   L(0x52c4e0,1.2,12,4.1,-3.5,14,1);
   L(0xffb347,1.0,12,4.1,3.5,14,0);
   L(0x66e6ff,1.5,18.2,3.8,0,15,0);
   shaft(8,0,4.6);shaft(16,0,4.6);
 
-  // === SOLID SEARCHABLE ELECTRONICS CABINETS ===
+  // Searchable optional tech cabinets (Mara handles B-02 herself!)
   addContainer({
     id:"c2b_srv",type:"locker",x:15.4,z:-6.45,rot:0,w:1.15,h:1.95,d:.68,bodyColor:0x1b303d,doorHex:"#233f50",stripeHex:"#43e3ff",code:"SRV-01",
     title:"Kuzey Sunucu Dolabı",desc:"Eski donanım parçaları ve bakım kabloları.",
     items:["pcb","copper"]
   });
-  addContainer({
+  archBox2B=addContainer({
     id:"c2b_arch",type:"locker",x:16.8,z:6.45,rot:Math.PI,w:1.2,h:1.95,d:.68,bodyColor:0x38281c,doorHex:"#4d3522",stripeHex:"#ffb347",code:"REC-B02",
-    title:"Güvenlik Arşiv Dolabı",desc:"Kamera yedekleme kartuşları ve sensör kutuları.",
-    items:["backup_drive","sensor"],
-    onTake:id=>{if(id==="backup_drive"){toast("Yedek Kayıt Modülü (B-02) alındı! Büyük TV konsoluna götür.",3800);check2BGoal()}}
+    title:"Güvenlik Arşiv Dolabı",desc:"Kamera yedekleme bölmesi (Mara'nın kontrolünde) ve eski sensör kutuları.",
+    items:["sensor","copper"]
   });
   addContainer({
     id:"c2b_tool",type:"crate",x:3.2,z:-5.7,rot:0,w:1.25,h:.85,d:.8,crateHex:"#273633",code:"ELK-04",
@@ -2781,16 +2905,14 @@ function build2B(){
     items:["multimeter","fuse"]
   });
 
-  // === TEAMMATES IN THE ELECTRONICS ROOM (Player + Mara + Dr. Selin + Kerem) ===
   npcSelin=spawnNPC({spKey:"SELIN",glbName:"selin",label:"DR. SELİN ARAS · DOKTOR",tagColor:"#88e0ff",x:4.4,z:-1.6,rot:Math.PI/2,suit:0xc6d3db,pants:0x22303c,skin:"#dfb299",hair:0x1a1d2b,female:true});
   npcKerem=spawnNPC({spKey:"KEREM",glbName:"kerem",label:"KEREM ARSLAN · GÜVENLİK",tagColor:"#63d7bd",x:4.6,z:1.5,rot:Math.PI/2,suit:0x273c47,pants:0x172229,skin:"#c89274",hair:0x261f1b,beard:true,cap:true});
 
-  // Interactions with teammates & TV console
   addIA(10.6,-4.6,"Konuş: Dr. Selin Aras",async()=>{
     F.selin2B=1;
     await say([
       ["SELIN","Bütün yolcu sevk kayıtlarını şifrelemişler ama sunucu saati 02:14'te dışarıdan sıfırlanmış."],
-      ["SELIN","Ana sistemde görüntü kalmamış. Yedek kaset ya da kayıt kartuşu güneydeki arşiv dolabında duruyor olabilir."]
+      ["SELIN","Ana sistemde görüntü kalmamış. Mara yedek arşiv dolabından B-02 kartuşunu çıkarıp büyük ekrana verecek — bakalım açabilecek mi."]
     ]);
     check2BGoal();
   },2.7,()=>!F.cctvDone);
@@ -2799,40 +2921,47 @@ function build2B(){
     F.kerem2B=1;
     await say([
       ["KEREM","Kamera ana hattı kesik ama çekirdek konsolunun üstündeki 4 numaralı kamera ayrı bir yedek kartuşa yazıyordu."],
-      ["KEREM","Güney duvarındaki 'REC-B02' etiketli dolaba bir bak — o kartuş oradaysa kimin yaptığını kendi gözümüzle görürüz."]
+      ["KEREM","Mara o kartuşu hallediyor. Çalışırsa o gece konsolun başına kim geçti kendi gözümüzle göreceğiz."]
     ]);
     check2BGoal();
   },2.7,()=>!F.cctvDone);
 
-  addIA(18.2,0,"Kullan: Ana Güvenlik Monitörü (TV)",runTVSequence,2.7,()=>true);
+  addIA(18.2,0,"Kullan: Ana Güvenlik Monitörü (TV)",runTVSequence,2.9,()=>true);
 
-  drawCCTVOverlay("off",0,0,"");
+  drawCCTVFrameOverlay(cctvOverlayCtx,640,360,"off",0,0,"");
+  cctvOverlayTex.needsUpdate=true;
 }
 
 function check2BGoal(){
   if(F.cctvDone){
-    obj("Kaydı tekrar izlemek için TV'ye yaklaş veya Delil Panosu'nu (J) aç");
+    obj("Kaydı büyük ekranda tekrar izlemek için TV'ye git [E] veya Delil Panosu'nu (J) aç");
     setWP(19.5,2.4,0,"GÜVENLİK MONİTÖRÜ");
     return;
   }
-  if(invHas("backup_drive")){
-    obj("Yedek Kayıt Modülü (B-02) bulundu! Büyük TV konsolunda Mara'ya ver");
-    setWP(19.5,2.4,0,"ANA TV MONİTÖRÜ");
+  if(F.maraRecovered){
+    obj("Kayıt hazır! TV'ye gidip 'Kaydı Oynat' seçeneğiyle büyük ekranda izle");
+    setWP(19.5,2.4,0,"KAYDI OYNAT [TV]");
+  }else if(F.maraReady){
+    obj("Mara kartuşu TV'ye taktı — yanına git ve kaydı çözmesine eşlik et");
+    setWP(19.5,2.4,0,"MARA · TV KONSOLU");
+  }else if(F.maraGotDrive){
+    obj("Mara B-02 kartuşunu TV'ye götürüyor — konsola doğru ilerle");
+    setWP(18.1,1.9,-1.9,"MARA");
   }else{
-    obj("Elektronik Sistemler Odası'nı araştır; ekipten bilgi al ve B-02 yedek kayıt kartuşunu bul");
-    setWP(16.8,1.7,6.2,"ARŞİV & SUNUCU DOLAPLARI");
+    obj("Mara arşiv dolabından yedek kaydı arıyor — Selin veya Kerem'le konuşabilirsin");
+    setWP(16.8,1.9,5.0,"MARA · ARŞİV DOLABI");
   }
 }
 
 async function enterElectronicsRoom(directTest=false){
   initAudio();
   A=[];nx=null;pk=null;G.busy=0;G.paused=false;G.ch=2;G.mode="play";G.f={elecRoom:1};F=G.f;G.dim=1;cine=null;shake=0;
+  cctvModalOpen=false;$("cctvModal").classList.remove("on");
   syncMusicVolume();
   only(null);$("dlg").classList.remove("on");$("rec").classList.remove("on");
   await fade(1,450);
 
   if(directTest){
-    // Populate realistic prior clues so the Evidence Board is meaningful in direct presentation jump!
     foundClues=["log_maintenance","pump_stamp","camera_gap","shift_audio","med_note","oxygen_log","security_witness","warden_fragment"];
     solvedMatches=[];
     G.inv=["multimeter"];
@@ -2858,22 +2987,22 @@ async function enterElectronicsRoom(directTest=false){
 
   await say([
     ["MARA","İşte burası — geminin elektronik sistem ve kayıt bölmesi. Emre yukarıda kapıyı kolluyor."],
-    ["MARA","Herkes dağılsın. Ana sunucuyu temizlemiş olsalar bile bu gece ne olduğunu gösteren bir kayıt parçası mutlaka kalmıştır."],
-    ["SELIN","Ben kuzeydeki veri konsoluna geçiyorum, sevk kayıtlarının kopyasına bakacağım."],
-    ["KEREM","Ben de güneydeki güvenlik hattını kontrol ediyorum. Bir şey bulursanız seslenin."]
+    ["MARA","Ana sunucuyu temizlemişler ama yedek kayıt kartuşu buralarda olmalı. Ben arşiv dolabına bakıp büyük ekrana almayı deneyeyim; siz de konsollara göz atın."],
+    ["SELIN","Ben kuzeydeki veri konsoluna geçiyorum, sevk listelerine bakacağım."],
+    ["KEREM","Ben de güneydeki güvenlik hattını kontrol ediyorum. Bir şey bulursan seslen Mara."]
   ]);
 
-  // All 3 teammates actively walk to their investigation posts!
-  MS.mode="go";MS.tx=18.2;MS.tz=-2.35;
+  // All 3 teammates actively move — Mara handles REC-B02 & TV herself!
+  maraTask="waitStart";maraTaskTimer=0;
   commandNPC(npcSelin,10.6,-4.75,"work",Math.PI);
   commandNPC(npcKerem,11.2,4.75,"work",0);
-  toast("Ekip elektronik konsollara dağıldı — dolapları ve kayıtları araştır.",3600);
+  toast("Mara yedek kayıt kartuşunu almak için arşiv dolabına gidiyor.",3800);
   check2BGoal();
 }
 
 async function runTVSequence(){
   if(F.cctvDone){
-    const ch=await pick(["02:14 CCTV kaydını tekrar izle","Delil Panosu'nu aç ve Demo'yu tamamla","Vazgeç"]);
+    const ch=await pick(["▶ 02:14 CCTV kaydını büyük ekranda tekrar oynat","Delil Panosu'nu aç ve Demo'yu tamamla","Vazgeç"]);
     if(ch===0){
       await playMaskedCCTVClip();
     }else if(ch===1){
@@ -2883,31 +3012,27 @@ async function runTVSequence(){
     return;
   }
 
-  if(!invHas("backup_drive")){
-    await say([
-      ["MARA","Büyük ekranı açtım ama ana disk bomboş — her şeyi silmişler."],
-      ["MARA","Kerem'le Selin'in baktığı tarafa ve arşiv dolaplarına göz at; 'B-02' etiketli yedek kayıt kartuşu buralarda olmalı."]
-    ]);
-    check2BGoal();
+  if(F.maraRecovered){
+    const ch=await pick(["▶ Kaydı Oynat (Büyük Ekran)","Bir saniye, henüz değil"]);
+    if(ch===0){
+      await watchFirstCCTVReveal();
+    }
     return;
   }
 
-  // Player plugs in Backup Drive B-02!
-  invDel("backup_drive");
-  clank();
-  cctvMode="static";
-  radioStatic(.42,.12);
+  if(!F.maraReady){
+    toast(F.maraGotDrive?"Mara kartuşu TV konsoluna getiriyor, biraz bekle...":"Mara arşiv dolabından B-02 yedek kartuşunu çıkarıyor...",3200);
+    return;
+  }
 
-  // Gather Selin, Kerem, and Mara around the big TV monitor!
-  MS.mode="go";MS.tx=18.2;MS.tz=-2.35;
+  MS.mode="idle";
   commandNPC(npcSelin,16.8,-1.85,"idle",Math.PI/2);
   commandNPC(npcKerem,16.8,1.85,"idle",Math.PI/2);
   P.set(16.0,0,0.1);pf=Math.PI/2;collide(P,.44);
 
   cine={p:V(13.6,2.15,2.5),l:V(19.8,2.15,-.2)};
-  await wait(1.3);
+  await wait(1.0);
 
-  // Natural "yapabilir misin / deniyorum" tension scene!
   await say([
     ["PLAYER","Ekranda sadece parazit var… Kaydı tamamen silmişler mi?"],
     ["MARA","(konsola eğilip) Dur, bakıyorum… Ana dosyayı uçurmuşlar ama yedek bellekte bir parça duruyor. Saat 02:14."],
@@ -2915,25 +3040,38 @@ async function runTVSequence(){
     ["MARA","Deniyorum… biraz sabret. Hat kilitli, arkadan dolaşmaya çalışıyorum."]
   ]);
 
-  // Mara works intensely on the console while TV shows decrypting progress
   cctvMode="recover";cctvTime=0;
   for(let k=0;k<5;k++){tone(480+k*95,.07,"square",.06,k*.38)}
-  await wait(2.1);
+  await wait(2.2);
+
+  cctvMode="ready";
+  F.maraRecovered=1;
+  tone(740,.14,"sine",.14,0);tone(980,.18,"sine",.14,.12);
 
   await say([
     ["SELIN","Acele et Mara, sistem bağlantıyı kesmeden…"],
-    ["MARA","Tamam, yakaladım! Veriyorum ekrana, bakın!"]
+    ["MARA","Tamam, yakaladım! Hazır, büyük ekrana verebilirim."]
   ]);
 
-  // Play the live 3D Masked Villain CCTV sequence right on the big TV wall!
-  await playMaskedCCTVClip(true);
+  const watchNow=await pick(["▶ Kaydı Oynat (Büyük Ekran)","Bir saniye, biraz beklet"]);
+  if(watchNow===0){
+    await watchFirstCCTVReveal();
+  }else{
+    cine=null;
+    check2BGoal();
+    toast("Hazır olduğunda TV'de [E] tuşuna basıp kaydı oynatabilirsin.",3600);
+  }
+}
+
+async function watchFirstCCTVReveal(){
+  await playMaskedCCTVClip();
 
   F.cctvDone=1;
   collectClue("masked_cctv");
 
-  // Pull back slightly to show the team reacting in stunned silence
+  // Back to the 3D room & old TV monitor showing "SİNYAL KESİLDİ"
   cine={p:V(13.8,2.05,2.85),l:V(18.6,1.65,-.2)};
-  await wait(.5);
+  await wait(.55);
 
   await say([
     ["MARA","(nefesini vererek) Gördünüz işte… Kartımı kopyalayıp herkesi içeri kilitleyen bu."],
@@ -2948,7 +3086,7 @@ async function runTVSequence(){
 
   const nextAct=await pick([
     "Delil Panosu'nu (J) aç ve Bölümü Tamamla",
-    "CCTV kaydını bir kez daha izle",
+    "▶ CCTV kaydını tekrar oynat",
     "Biraz daha odada kal"
   ]);
   if(nextAct===0){
@@ -2959,20 +3097,21 @@ async function runTVSequence(){
   }
 }
 
-async function playMaskedCCTVClip(keepCine=false){
+function playMaskedCCTVClip(){
+  unlockPointer();syncLockUI();
   cctvStepFlags={};
   cctvTime=0;
   cctvMode="play";
+  cctvModalOpen=true;
   musicTension=0.88;
-  // Crisp cinematic framing of the large 3D TV screen (unobstructed!)
-  cine={p:V(17.65,2.40,0),l:V(21.05,2.40,0)};
+  $("cctvTimeTxt").textContent="02:14:04 / 02:14:22";
+  $("cctvProgFill").style.width="0%";
+  $("cctvStatusTxt").textContent="YEDEK KAYIT OYNATILIYOR";
+  $("cctvModal").classList.add("on");
+  $("cctvModal").setAttribute("aria-hidden","false");
   tone(220,.18,"sine",.09);
-  await wait(19.0);
-  musicTension=0.25;
-  await wait(.6);
-  if(!keepCine)cine=null;
+  return new Promise(r=>{cctvPlayResolve=r});
 }
-
 
 /* ==================== FLOW & CHAPTER MANAGEMENT ==================== */
 const canPlay=k=>k===1||(k===2&&S.done.includes(1));
@@ -3154,6 +3293,7 @@ addEventListener("keydown",e=>{
   if(nx&&["KeyE","Space","Enter"].includes(e.code)){e.preventDefault();const f=nx;nx=null;f();return}
   if(G.mode!=="play")return;
   if(e.code==="Escape"){
+    if(cctvModalOpen){finishCCTVPlayback();return}
     if(activeBox){$("boxClose").click();return}
     if($("invp").classList.contains("on")){G.paused=false;only(null);return}
     if($("evidence").classList.contains("on")){$("evidenceClose").click();return}
@@ -3229,7 +3369,7 @@ sc.add(HL,HL.target);
 
 function updateWaypoint(){
   const el=$("wp");
-  if(G.mode!=="play"||G.paused||G.busy||!waypointTarget){el.style.display="none";return}
+  if(G.mode!=="play"||G.paused||G.busy||cctvModalOpen||!waypointTarget){el.style.display="none";return}
   const dist=Math.round(P.distanceTo(V(waypointTarget.x,0,waypointTarget.z)));
   if(dist<2){el.style.display="none";return}
   const p=waypointTarget.clone().project(cam);
@@ -3284,14 +3424,34 @@ function loop(){
 
   if(cctvActive&&cctvRT&&cctvScene&&cctvCam){
     updateCCTV(dt,t);
-    if(cctvMode==="play"){
+    if(cctvMode==="play"&&!cctvModalOpen){
       R.setRenderTarget(cctvRT);
       R.render(cctvScene,cctvCam);
       R.setRenderTarget(null);
     }
   }
   updateWaypoint();
+  R.setViewport(0,0,innerWidth,innerHeight);
+  R.setScissorTest(false);
   R.render(sc,cam);
+
+  // When large security monitor is open, render cctvScene directly into #cctvScreen box at full native resolution!
+  if(cctvModalOpen&&cctvScene&&cctvCam&&cctvMode==="play"&&cctvTime<17.7){
+    const scrEl=$("cctvScreen");
+    if(scrEl){
+      const rect=scrEl.getBoundingClientRect();
+      if(rect.width>10&&rect.height>10){
+        const vx=rect.left,vy=innerHeight-rect.bottom,vw=rect.width,vh=rect.height;
+        R.clearDepth();
+        R.setScissorTest(true);
+        R.setViewport(vx,vy,vw,vh);
+        R.setScissor(vx,vy,vw,vh);
+        R.render(cctvScene,cctvCam);
+        R.setScissorTest(false);
+        R.setViewport(0,0,innerWidth,innerHeight);
+      }
+    }
+  }
 }
 
 function upd(dt,t){
@@ -3327,6 +3487,13 @@ function upd(dt,t){
     }else if(MS.mode==="go"){
       tx=MS.tx;tz=MS.tz;ms=2.8;
       if(Math.hypot(tx-MA.position.x,tz-MA.position.z)<.35){MS.mode="idle";tx=null}
+    }else if(MS.mode==="path"&&MS.queue&&MS.queue.length){
+      const wp=MS.queue[0];
+      tx=wp.x;tz=wp.z;ms=2.85;
+      if(Math.hypot(tx-MA.position.x,tz-MA.position.z)<.36){
+        MS.queue.shift();
+        if(!MS.queue.length){MS.mode="idle";tx=null}
+      }
     }
     if(tx!==null){
       const ex=tx-MA.position.x,ez=tz-MA.position.z,el=Math.hypot(ex,ez);
@@ -3381,10 +3548,10 @@ function upd(dt,t){
   PL.position.copy(P);PL.rotation.y=pf;PL.visible=true;
   animateHuman(PL,sp/5.1,dt,t,{talking:G.activeSpeaker==="PLAYER"});
 
+  updateMara2B(dt);
   if(MA.visible){
-    const maraWorking=!!(F.elecRoom&&!F.cctvDone&&(cctvMode==="recover"||cctvMode==="static"||(MS.mode==="idle"&&MA.position.x>16.5)));
-    if(F.elecRoom&&MA.position.x>16.5&&MS.mode==="idle"){
-      // Keep Mara facing the big TV wall while at the console
+    const maraWorking=!!(F.elecRoom&&(maraTask==="searchingArchive"||maraTask==="plugging"||(!F.cctvDone&&(cctvMode==="recover"||cctvMode==="static"))));
+    if(F.elecRoom&&F.maraReady&&MS.mode==="idle"&&!(maraTask&&maraTask.startsWith("to"))){
       let da=Math.PI/2-mf;da=Math.atan2(Math.sin(da),Math.cos(da));
       mf+=da*Math.min(1,dt*6);MA.rotation.y=mf;
     }
@@ -3405,6 +3572,22 @@ function upd(dt,t){
     });
   });
   syncLockUI();
+
+  // Tiny frameless proximity name tags (only appear within 4.4m, hidden in cutscenes/CCTV/dialogue)
+  const showNames=(G.mode==="play"&&!G.paused&&!G.busy&&!cine&&!cctvModalOpen);
+  const tagTargets=MA.visible?[MA,...NPCS]:NPCS;
+  for(const ch of tagTargets){
+    const sp=ch.userData&&ch.userData.nameSprite;
+    if(!sp)continue;
+    if(!showNames||!ch.visible){sp.visible=false;continue}
+    const d=Math.hypot(P.x-ch.position.x,P.z-ch.position.z);
+    if(d<4.4){
+      sp.visible=true;
+      sp.material.opacity=cl((4.4-d)/2.1,0,.9);
+    }else{
+      sp.visible=false;
+    }
+  }
 
   // Nearest interaction prompt
   near=null;let bd=1e9;
